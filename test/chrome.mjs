@@ -28,7 +28,7 @@ export async function launch({ extension } = {}) {
     try {
       browser = await puppeteer.launch({
         executablePath: findChrome(), headless: process.env.HEADFUL ? false : 'new', pipe: true,
-        ignoreDefaultArgs: ['--disable-extensions'], args: ['--no-first-run', '--enable-unsafe-extension-debugging'],
+        ignoreDefaultArgs: ['--disable-extensions'], args: ['--no-first-run', '--disable-audio-output', '--enable-unsafe-extension-debugging'],
       });
       if (!extension) return { browser };
       const { id } = await (await browser.target().createCDPSession()).send('Extensions.loadUnpacked', { path: extension });

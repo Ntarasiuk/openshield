@@ -14,7 +14,8 @@
     "cli": "node agent/cli.mjs",
     "fixes-server": "node server/fixes-server.mjs",
     "test:scriptlets": "node test/scriptlets.browser.mjs",
-    "test:e2e": "node test/e2e.mjs"
+    "test:e2e": "node test/e2e.mjs",
+    "scan": "node tools/scan-private.mjs"
   },
   "engines": {
     "node": ">=20"
