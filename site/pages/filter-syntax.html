@@ -1,0 +1,42 @@
+<!--{"title":"Ad blocker filter syntax: a quick guide with examples","h1":"Ad blocker filter syntax","crumb":"Filter syntax","type":"TechArticle","description":"How to write ad blocker filters: block a domain, hide an element, allow a request, match by text. Examples in Adblock Plus and uBlock Origin syntax."}-->
+<article class="wrap text">
+<h1>Ad blocker filter syntax</h1>
+<p class="lead">A filter is one line of text that blocks a request or hides part of a page. OpenShield uses the syntax shared by Adblock Plus, uBlock Origin and AdGuard, so most of this works in those blockers too.</p>
+<p>Write yours under <b>Shield → My filters</b>. OpenShield checks each line as you type.</p>
+<h2 id="block">Block a request</h2>
+<p>Use this for ad servers and trackers. The file is never downloaded.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Filter</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><code>||ads.example.com^</code></td><td>Blocks a domain and everything under it</td></tr>
+<tr><td><code>||cdn.com/ads/*$script</code></td><td>Blocks scripts under one path</td></tr>
+<tr><td><code>||tracker.com^$third-party</code></td><td>Blocks it only when another site loads it</td></tr>
+<tr><td><code>||tracker.com^$domain=news.com</code></td><td>Blocks it only on news.com</td></tr>
+<tr><td><code>||popads.net^$popup</code></td><td>Closes pop-up tabs that open this site</td></tr>
+<tr><td><code>$removeparam=utm_source</code></td><td>Removes a tracking parameter from addresses</td></tr>
+</tbody></table></div>
+<h2 id="hide">Hide an element</h2>
+<p>Use this for ads that come from the site itself. Put the site before <code>##</code> and a CSS selector after it.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Filter</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><code>news.com##.sponsored</code></td><td>Hides elements with that class on news.com</td></tr>
+<tr><td><code>##.ad-banner</code></td><td>Hides them on every site</td></tr>
+<tr><td><code>news.com##article:has-text(Sponsored)</code></td><td>Hides articles that contain a word</td></tr>
+<tr><td><code>news.com##.ad-label:upward(2)</code></td><td>Hides the element two levels up</td></tr>
+<tr><td><code>news.com##.overlay:remove()</code></td><td>Deletes the element instead of hiding it</td></tr>
+<tr><td><code>news.com##body:style(overflow: auto !important)</code></td><td>Changes a style, here to bring scrolling back</td></tr>
+</tbody></table></div>
+<h2 id="allow">Allow something</h2>
+<p>Exceptions start with <code>@@</code> for requests and use <code>#@#</code> for elements.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Filter</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><code>@@||cdn.com/needed.js</code></td><td>Lets one file load</td></tr>
+<tr><td><code>news.com#@#.sponsored</code></td><td>Shows an element that another filter hides</td></tr>
+</tbody></table></div>
+<h2 id="scriptlets">Scriptlets</h2>
+<p>A scriptlet changes how a page’s own code runs. It’s mostly used against “turn off your ad blocker” messages.</p>
+<pre><code>news.com##+js(set-constant, adblockDetected, false)</code></pre>
+<p>OpenShield includes 70 of them. Only add one if you trust where it came from.</p>
+<h2 id="comments">Comments</h2>
+<p>Lines that start with <code>!</code> are ignored, so you can leave yourself a note.</p>
+<h2>Questions</h2>
+<details><summary>How do I block one element without writing a filter?</summary><p>Right-click it and choose Block element. OpenShield writes the filter for you and saves it in My filters.</p></details>
+<details><summary>Which filters don’t work in Chrome?</summary><p>HTML filtering (<code>##^</code> and <code>$$</code>) and <code>$replace</code> can’t be done by a Manifest V3 extension the way OpenShield is built. OpenShield marks these lines and skips them.</p></details>
+<details><summary>Why did my filter break a site?</summary><p>It probably matches too much. Add the site’s name in front of <code>##</code>, or use a longer selector. You can also press “This site is broken” and let OpenShield find the rule at fault.</p></details>
+</article>

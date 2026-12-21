@@ -8,3 +8,5 @@ extension/install-info.json
 server/data/
 # Written by Chrome when it loads the unpacked extension
 extension/_metadata/
+# Store package and built website
+dist/

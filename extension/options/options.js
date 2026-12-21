@@ -336,6 +336,7 @@ async function renderAgent() {
     : [el('tr', {}, el('td', { colspan: 3, class: 'muted' }, 'No agent changes yet.'))]));
 }
 onSwitch('bridgeEnabled', async (on) => {
+  if (on && !await confirm({ title: 'Let agents on this computer see your browsing?', description: 'A connected agent can read the text, addresses, requests and screenshots of the pages you have open, including pages you are signed in to. If it uses an online AI service, it may send them there. You can turn this off at any time.', confirmLabel: 'Allow', cancelLabel: 'Don’t allow' })) { $('bridgeEnabled').checked = false; return; }
   await rpc('setSettings', { settings: { bridge: { enabled: on } } });
   setTimeout(renderAgent, 800); renderSide();
 });

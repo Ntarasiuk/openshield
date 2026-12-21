@@ -10,6 +10,8 @@ nav a.gap { margin-top: 16px; }
 nav a[data-current] { background: var(--ui-primary); color: var(--ui-primary-foreground); font-weight: 580; }
 .side-status { margin-top: auto; padding: 24px 10px 0; display: grid; gap: 5px; font-size: 13px; color: var(--ui-muted-foreground); }
 .side-status .dot { margin-right: 8px; }
+.side-links { display: grid; gap: 5px; padding: 16px 10px 0; font-size: 13px; }
+.side-links a { justify-self: start; }
 .tally { font-variant-numeric: tabular-nums; }
 
 main { min-width: 0; padding: 56px 56px 96px; }
@@ -29,6 +31,8 @@ p { max-width: 68ch; text-wrap: pretty; }
 /* welcome */
 .hello { margin: -56px -56px 0; padding: 72px 56px 48px; background: oklch(.46 .18 260); color: #fff; }
 .hello h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.02; letter-spacing: -.028em; font-weight: 640; }
+.hello .small { margin-top: 12px; font-size: 14px; }
+.hello a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 [data-slot="file-input"] { width: auto; }
 [data-slot="file-input"] [data-slot] { width: auto; flex: none; }
 .hello p { margin: 18px 0 0; max-width: 48ch; font-size: 17px; }

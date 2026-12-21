@@ -1,0 +1,27 @@
+<!--{"title":"Install OpenShield, the open source ad blocker for Chrome","h1":"Install OpenShield","crumb":"Install","type":"TechArticle","description":"Install OpenShield in Chrome in about two minutes: download, unzip, load the folder. Includes how to update, remove it, and build it from source."}-->
+<article class="wrap text">
+<h1>Install OpenShield</h1>
+{{storeNote}}
+<h2>Install from the download</h2>
+<ol>
+  <li><a href="{{zip}}">Download openshield.zip</a> and unzip it. Keep the folder somewhere permanent, because Chrome runs the extension from there.</li>
+  <li>Open <code>chrome://extensions</code> in Chrome 123 or newer.</li>
+  <li>Turn on <b>Developer mode</b> at the top right.</li>
+  <li>Choose <b>Load unpacked</b> and pick the unzipped folder, the one that contains <code>manifest.json</code>.</li>
+  <li>Pin the shield: open the puzzle-piece menu and press the pin next to OpenShield.</li>
+</ol>
+<p>That’s it. Blocking starts straight away. Reload any tabs you already had open.</p>
+<h2>Update it</h2>
+<p>Blocking and hiding rules update by themselves. For a new version of the extension, download it again, replace the contents of the folder, and press the reload arrow on the OpenShield card in <code>chrome://extensions</code>. Your filters and settings are kept.</p>
+<h2 id="source">Build it from source</h2>
+<p>You need Git and Node.js 20 or newer.</p>
+<pre><code>git clone {{repo}}.git
+cd openshield
+npm install
+npm run build</code></pre>
+<p><code>npm run build</code> downloads the filter lists and compiles them. Then load the <code>extension</code> folder as in step 4. You also need this copy to <a href="{{base}}ai-agents/">connect an AI agent</a>.</p>
+<h2>Turn off other ad blockers</h2>
+<p>Use one ad blocker at a time. Two of them can hide each other’s fixes and make a broken site harder to repair.</p>
+<h2>Remove it</h2>
+<p>Right-click the shield and choose <b>Remove from Chrome</b>. That also deletes everything OpenShield stored. To keep your filters, first save them under <b>Settings → Backup</b>.</p>
+</article>

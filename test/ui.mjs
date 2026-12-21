@@ -121,6 +121,21 @@ export async function testUI({ hub, browser, extId, check, base }) {
   await p.evaluate(() => [...document.querySelectorAll('[data-slot="alert-dialog-content"] button')].find((b) => /Reset to zero/.test(b.textContent)).click()); await sleep(500);
   check('questions can be cancelled or agreed to', asked && back && (await hub.call('getStatus')).stats.blocked === 0, `asked ${asked}, focus back ${back}`);
 
+  // Agents see nothing until the user has read what that means and agreed
+  await go('agent');
+  const on = () => p.$eval('#bridgeEnabled', (e) => e.checked);
+  const saved = () => p.evaluate(async () => (await chrome.storage.local.get('settings')).settings.bridge);
+  const was = await saved();
+  // The page's own switch is used while the hub keeps its connection: start from "off" on screen.
+  await p.$eval('#bridgeEnabled', (e) => { e.checked = false; });
+  await p.focus('#bridgeEnabled'); await p.keyboard.press('Space'); await sleep(400);
+  const warned = await p.evaluate(() => document.querySelector('[data-slot="alert-dialog-content"]')?.textContent || '');
+  await p.keyboard.press('Escape'); await sleep(400);
+  const refused = !await on() && JSON.stringify(await saved()) === JSON.stringify(was);
+  await p.focus('#bridgeEnabled'); await p.keyboard.press('Space'); await sleep(400);
+  await p.evaluate(() => [...document.querySelectorAll('[data-slot="alert-dialog-content"] button')].find((b) => b.textContent.trim() === 'Allow').click()); await sleep(500);
+  check('connecting an agent asks first and says what it can see', /screenshots/.test(warned) && refused && await on() && (await saved()).enabled === true);
+
   // Page activity, on a real page
   const site = await browser.newPage(); await site.goto(base, { waitUntil: 'load' }); await sleep(300);
   await go('activity');

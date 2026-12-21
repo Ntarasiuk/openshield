@@ -3,6 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "description": "OpenShield: an editable, agent-controllable ad blocker for Chrome (web + YouTube).",
+  "license": "GPL-3.0-or-later",
+  "author": "Nathan Tarasiuk",
+  "homepage": "https://ntarasiuk.github.io/openshield/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ntarasiuk/openshield.git"
+  },
+  "bugs": "https://github.com/Ntarasiuk/openshield/issues",
+  "funding": "https://github.com/sponsors/Ntarasiuk",
   "type": "module",
   "scripts": {
     "build": "node tools/build-lists.mjs",
@@ -15,7 +24,10 @@
     "fixes-server": "node server/fixes-server.mjs",
     "test:scriptlets": "node test/scriptlets.browser.mjs",
     "test:e2e": "node test/e2e.mjs",
-    "scan": "node tools/scan-private.mjs"
+    "scan": "node tools/scan-private.mjs",
+    "package": "node tools/package.mjs",
+    "build:site": "node tools/build-site.mjs",
+    "store:images": "node tools/store-images.mjs"
   },
   "engines": {
     "node": ">=20"

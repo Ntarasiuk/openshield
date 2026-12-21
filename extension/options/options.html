@@ -23,6 +23,12 @@
       <a href="#backup">Backup</a>
     </nav>
     <div class="side-status" id="sideStatus"></div>
+    <div class="side-links">
+      <a href="https://github.com/Ntarasiuk/openshield" target="_blank" rel="noreferrer">Source code</a>
+      <a href="https://ntarasiuk.github.io/openshield/privacy/" target="_blank" rel="noreferrer">Privacy policy</a>
+      <a href="../THIRD-PARTY.txt" target="_blank">Licences</a>
+      <a href="https://github.com/sponsors/Ntarasiuk" target="_blank" rel="noreferrer">Sponsor OpenShield</a>
+    </div>
   </aside>
 
   <main>
@@ -31,6 +37,7 @@
       <div class="hello">
         <h1>You’re protected.</h1>
         <p>OpenShield is already blocking ads, trackers and YouTube ads. There’s nothing to set up. Pin the shield to your toolbar so it’s one click away.</p>
+        <p class="small">To do this it looks at the pages you open, on this computer. Your browsing is never sent to us. <a href="https://ntarasiuk.github.io/openshield/privacy/" target="_blank" rel="noreferrer">Privacy policy</a></p>
       </div>
       <h2>When something isn’t right, click the shield</h2>
       <dl class="ways">
@@ -189,8 +196,8 @@
       <h1>Agent control</h1>
       <p class="lead">Let Claude (or any MCP-capable agent) see what a page loads and add blocking rules for you. Everything an agent changes is logged below and lands in <a href="#filters">My filters</a>, where you can edit or delete it.</p>
       <div class="rows">
-        <ui-field class="row"><div><ui-field-label>Allow agent connections</ui-field-label><ui-field-description>Connect to the local OpenShield hub on this computer.</ui-field-description></div><ui-switch id="bridgeEnabled"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
-        <ui-field class="row"><div><ui-field-label>Allow agents to make changes</ui-field-label><ui-field-description>When off, agents can only look at pages and logs.</ui-field-description></div><ui-switch id="bridgeWrite"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Allow agent connections</ui-field-label><ui-field-description>Connected agents can read the pages and tabs you have open: text, addresses, requests and screenshots. OpenShield sends this only to the agent program on this computer, which may pass it to its AI provider.</ui-field-description></div><ui-switch id="bridgeEnabled"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Allow agents to make changes</ui-field-label><ui-field-description>Add or remove filters, change settings, and open or reload tabs. When off, agents can only look.</ui-field-description></div><ui-switch id="bridgeWrite"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
       </div>
       <div class="status-line" id="bridgeStatus"></div>
       <h2>Set up (one time)</h2>
@@ -201,7 +208,7 @@
           <pre id="mcpCmd"></pre>
           For Claude Desktop / other MCP clients add to the config:
           <pre id="mcpJson"></pre></li>
-        <li>Turn on <b>Allow agent connections</b> above. The dot turns green when the agent is running.</li>
+        <li>Turn on <b>Allow agent connections</b> above. The dot turns green when the agent is running. To let it block things for you, also turn on <b>Allow agents to make changes</b>.</li>
         <li>Ask: <i>“Look at my current tab and block any ads you find.”</i></li>
       </ol>
       <ui-collapsible><ui-collapsible-trigger><button>Advanced: hub address</button></ui-collapsible-trigger><ui-collapsible-panel hidden>

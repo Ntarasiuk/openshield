@@ -635,7 +635,7 @@ export async function callApi(method, params, source = 'ui') {
   if (!fn || method.startsWith('_')) throw new Error(`Unknown method "${method}". Call "help" for the list.`);
   if (source === 'agent' && MUTATING.has(method)) {
     const s = await getSettings();
-    if (!s.bridge.allowWrite) throw new Error('Agent write access is disabled in OpenShield → Agent settings');
+    if (!s.bridge.allowWrite) throw new Error('Agents can only look right now. The user can turn on “Allow agents to make changes” in OpenShield → Settings → Agent control.');
   }
   if (source === 'agent' && USER_ONLY.has(method)) throw new Error('Only the user can change or use sharing, on the Fixes page in OpenShield settings.');
   if (source === 'agent') await refuseScriptlets(method, params || {});

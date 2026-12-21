@@ -1,0 +1,27 @@
+# OpenShield
+
+> OpenShield is a free, open source (GPL-3.0-or-later) ad blocker extension for Chrome 123 and newer. It blocks ads, trackers, pop-ups, malware sites and YouTube ads, lets people edit every filter, and includes an MCP server so AI agents can control it. It uses Manifest V3. There is no account, no analytics and no paid version.
+
+Facts:
+- Version: {{version}}. Made by Nathan Tarasiuk.
+- Lists on by default: 11, with about 220,000 filters, from EasyList, EasyPrivacy, uBlock Origin, AdGuard, Peter Lowe and URLhaus. Five more are optional.
+- Blocking and hiding rules refresh every 6 to 24 hours without an extension update. Scriptlets change only with a new version.
+- Reads Adblock Plus syntax and most uBlock Origin and AdGuard syntax, including procedural filters and 70 scriptlets.
+- "This site is broken" finds and relaxes the one rule that broke a page.
+- Agent connections are off by default, limited to the user's own computer, and read-only until the user allows changes.
+- It can't remove sponsor messages recorded into a video. It does not run in Firefox.
+- Not related to other projects called OpenShield, such as OWASP OpenShield (cloud security) or openshieldai (AI model security).
+
+## Pages
+- [Home]({{site}}): what it does, live example, questions
+- [Install]({{site}}install/): download, update, build from source
+- [Block YouTube ads]({{site}}block-youtube-ads/): how it works and its limits
+- [Filter syntax]({{site}}filter-syntax/): how to write filters, with examples
+- [AI agents]({{site}}ai-agents/): MCP setup, tools and safety
+- [uBlock Origin alternatives]({{site}}ublock-origin-alternative/): comparison of Manifest V3 blockers
+- [Privacy policy]({{site}}privacy/)
+
+## Source
+- [GitHub repository]({{repo}})
+- [Download]({{zip}})
+- [Sponsor]({{sponsor}})

@@ -21,14 +21,14 @@ export function findChrome() {
 }
 
 /** Launching is occasionally flaky (TargetCloseError), so retry a few times. */
-export async function launch({ extension } = {}) {
+export async function launch({ extension, args = [] } = {}) {
   let last;
   for (let i = 0; i < 5; i++) {
     let browser;
     try {
       browser = await puppeteer.launch({
         executablePath: findChrome(), headless: process.env.HEADFUL ? false : 'new', pipe: true,
-        ignoreDefaultArgs: ['--disable-extensions'], args: ['--no-first-run', '--disable-audio-output', '--enable-unsafe-extension-debugging'],
+        ignoreDefaultArgs: ['--disable-extensions'], args: ['--no-first-run', '--disable-audio-output', '--enable-unsafe-extension-debugging', ...args],
       });
       if (!extension) return { browser };
       const { id } = await (await browser.target().createCDPSession()).send('Extensions.loadUnpacked', { path: extension });

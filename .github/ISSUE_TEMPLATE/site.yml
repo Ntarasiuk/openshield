@@ -1,0 +1,22 @@
+name: An ad got through, or a site is broken
+description: Tell us about a page
+labels: [site]
+body:
+  - type: input
+    id: url
+    attributes: { label: Page address, description: "This is public. Leave out private addresses." }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What do you see, and what did you expect? }
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes: { label: OpenShield and Chrome versions }
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: OpenShield is the only ad blocker turned on
+        - label: I tried “I see an ad” or “This site is broken”

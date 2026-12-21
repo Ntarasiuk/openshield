@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "OpenShield Ad Blocker",
+  "name": "OpenShield: Open Source Ad Blocker",
   "short_name": "OpenShield",
   "version": "1.0.0",
-  "description": "Blocks ads, trackers and YouTube ads. Fully editable filters, and controllable by AI agents.",
+  "description": "Blocks ads, trackers, pop-ups and YouTube ads. Open source, every filter is editable, and your AI agent can help.",
+  "homepage_url": "https://ntarasiuk.github.io/openshield/",
   "minimum_chrome_version": "123",
   "icons": {
     "16": "icons/icon16.png",

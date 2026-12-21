@@ -1,0 +1,46 @@
+<!--{"title":"Let an AI agent control your ad blocker (MCP) | OpenShield","h1":"Connect an AI agent to OpenShield","crumb":"AI agents","type":"TechArticle","description":"OpenShield has an MCP server, so Claude and other AI agents can find ads, write filters and fix broken sites in your own Chrome. Setup, tools and safety."}-->
+<article class="wrap text">
+<h1>Connect an AI agent to OpenShield</h1>
+<p class="lead">OpenShield is an ad blocker with an MCP server. Claude, or any other MCP client, can see what a page loads, find ads, add filters and repair a site that blocking broke.</p>
+<h2>Set it up</h2>
+<ol>
+  <li><a href="{{base}}install/#source">Build OpenShield from source</a>. The agent program is in that folder and needs Node.js 20 or newer.</li>
+  <li>Add the server to your agent. In Claude Code, run this inside the OpenShield folder:
+<pre><code>claude mcp add --scope user openshield -- "$(command -v node)" "$PWD/agent/mcp-server.mjs"</code></pre>
+  For Claude Desktop and other clients, add this to the MCP settings:
+<pre><code>{
+  "mcpServers": {
+    "openshield": {
+      "command": "/full/path/to/node",
+      "args": ["/full/path/to/openshield/agent/mcp-server.mjs"]
+    }
+  }
+}</code></pre></li>
+  <li>In OpenShield, open <b>Settings → Agent control</b> and turn on <b>Allow agent connections</b>. Read what it says first: a connected agent can see the pages you have open.</li>
+  <li>To let the agent block things, also turn on <b>Allow agents to make changes</b>.</li>
+</ol>
+<p>Then ask for something: <i>“Look at my current tab and block the ads you find.”</i></p>
+<h2>What an agent can do</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Job</th><th scope="col">Tools</th></tr></thead>
+<tbody>
+<tr><th scope="row">See a page</th><td><code>inspect_page</code> <code>screenshot</code> <code>get_page_text</code> <code>get_network_log</code> <code>query_selector</code></td></tr>
+<tr><th scope="row">Remove an ad</th><td><code>find_ads</code> <code>remove_ad</code> <code>plain_rule</code></td></tr>
+<tr><th scope="row">Repair a site</th><td><code>fix_broken_site</code> <code>site_fix_status</code> <code>undo_fix</code></td></tr>
+<tr><th scope="row">Manage filters</th><td><code>test_filters</code> <code>add_filters</code> <code>remove_filters</code> <code>set_filter_list</code></td></tr>
+<tr><th scope="row">Do what you asked for</th><td><code>get_requests</code> <code>finish_request</code></td></tr>
+</tbody></table></div>
+<p>There are more in the <a href="{{repo}}#let-an-agent-control-it">README</a>, along with a command line tool and an HTTP address for scripts.</p>
+<h2>How it’s kept safe</h2>
+<ul>
+  <li>Agent connections are off until you turn them on.</li>
+  <li>An agent can only look until you also allow changes.</li>
+  <li>The extension connects only to a program on your own computer. Websites can’t reach that program.</li>
+  <li>Agents can’t add scriptlets, which change how a page’s own code runs, and can’t turn on sharing.</li>
+  <li>Every change is listed under <b>Agent activity</b>, and added filters land in <b>My filters</b>.</li>
+</ul>
+<p>Your agent may send what it reads to its AI provider. That is between you and the agent, so check its settings before you use it on private pages.</p>
+<h2>Questions</h2>
+<details><summary>Do I need an AI agent to use OpenShield?</summary><p>No. Everything works without one, and OpenShield itself contains no AI service.</p></details>
+<details><summary>Which agents work with OpenShield?</summary><p>Any agent that supports the Model Context Protocol (MCP) over standard input and output, such as Claude Code and Claude Desktop.</p></details>
+</article>

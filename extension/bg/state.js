@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS = {
   bridge: {
     enabled: false,
     url: 'ws://127.0.0.1:47823/extension',
-    allowWrite: true, // agents may change filters/settings (always logged)
+    allowWrite: false, // agents may change filters/settings (always logged); the user turns this on
   },
   popupBlocking: true,      // close pop-up tabs matching $popup filters (known ad networks)
   popupGuard: true,         // block "click anywhere -> new tab" pop-ups/pop-unders from any site

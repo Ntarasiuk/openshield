@@ -1,0 +1,134 @@
+<!--{"title":"OpenShield: open source ad blocker for Chrome","description":"Free, open source ad blocker for Chrome. Blocks ads, trackers, pop-ups and YouTube ads. Edit every filter, or let your AI agent do it. No account."}-->
+<section class="hero"><div class="wrap">
+  <div class="say">
+    <h1>The open source ad blocker for Chrome you can edit</h1>
+    <p>OpenShield blocks ads, trackers, pop-ups and YouTube ads as soon as you install it. If one gets through, you can remove it yourself.</p>
+    <p class="act"><a class="btn" href="{{install}}">{{installLabel}}</a> <a class="quiet" href="{{repo}}">See the source code</a></p>
+  </div>
+  <img class="popup" src="{{base}}img/popup.png" width="344" height="391" alt="The OpenShield popup on a news site. It says Protected, shows how many requests were blocked, and has the buttons I see an ad and This site is broken." fetchpriority="high">
+</div></section>
+
+<section class="try" id="try"><div class="wrap">
+  <h2>Try it on this page</h2>
+  <p class="lead">Turn protection on and the ads go. Then press <b>Block an element</b> and click anything else. OpenShield writes a filter that you can change or delete like any other text.</p>
+  <div class="demo" id="demo">
+    <div class="sheet" id="sheet" aria-label="Example page">
+      <p class="note">Example page with made-up ads</p>
+      <div class="ad banner" data-ad>Car insurance from a company you’ve never heard of <b>Get a quote</b></div>
+      <div class="cols">
+        <article>
+          <p class="mast">The Harbour Post</p>
+          <h3>Ferry returns after winter repairs</h3>
+          <p>The first boat of the season left at seven this morning with 41 passengers and one bicycle.</p>
+          <div class="ad inline" data-ad>Ten shoes doctors don’t want you to see <b>Shop now</b></div>
+          <p>Crossings run every forty minutes until the end of March. Tickets cost the same as last year.</p>
+          <div class="newsletter">Join 12 other readers. Get our newsletter.</div>
+        </article>
+        <aside class="sidebar"><div class="ad tall" data-ad>Your computer may be fine <b>Scan it anyway</b></div></aside>
+      </div>
+    </div>
+    <div class="panel">
+      <label class="sw"><input type="checkbox" role="switch" id="protect"><span>Protection</span></label>
+      <button class="btn dark" id="pickBtn" type="button" aria-pressed="false">Block an element</button>
+      <label class="lab" for="rules">My filters</label>
+      <textarea id="rules" rows="7" spellcheck="false">! One filter per line. Edit me.
+</textarea>
+      <p id="said" role="status">Protection is off. This is the page without a blocker.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="wrong"><div class="wrap split">
+  <div>
+    <h2>Two buttons for when blocking goes wrong</h2>
+    <h3>“I see an ad”</h3>
+    <p>OpenShield finds the ad, writes a rule and tests it on the page. The rule is saved only if the ad is gone and the text, buttons and scrolling still work.</p>
+    <h3>“This site is broken”</h3>
+    <p>It reloads the page with rules switched off in turn until it finds the one at fault. Then it relaxes that rule on that site, and leaves the rest of your protection on.</p>
+    <p>Both can be undone.</p>
+  </div>
+  <figure><img src="{{base}}img/fixes.png" width="900" height="620" loading="lazy" alt="The Fixes page in OpenShield, with a box for typing what to hide and a history of fixes that can be undone."><figcaption>You can also type what you want gone, like “hide Shorts”.</figcaption></figure>
+</div></section>
+
+<section class="lists"><div class="wrap">
+  <h2>What does OpenShield block?</h2>
+  <p class="lead">Eleven filter lists are on from the start, with about 220,000 filters. They are the same community lists other well-known blockers use. Five more are one switch away.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">List</th><th scope="col">What it stops</th><th scope="col">At first</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">EasyList</th><td>Ads on most websites</td><td>On</td></tr>
+      <tr><th scope="row">EasyPrivacy</th><td>Trackers and analytics</td><td>On</td></tr>
+      <tr><th scope="row">uBlock filters (5 lists)</th><td>Ads, trackers, risky sites, and fixes for sites that break</td><td>On</td></tr>
+      <tr><th scope="row">AdGuard Base</th><td>Ads that EasyList misses</td><td>On</td></tr>
+      <tr><th scope="row">Peter Lowe’s list</th><td>Known ad and tracking servers</td><td>On</td></tr>
+      <tr><th scope="row">URLhaus</th><td>Addresses that spread malware</td><td>On</td></tr>
+      <tr><th scope="row">OpenShield YouTube</th><td>YouTube ads</td><td>On</td></tr>
+      <tr><th scope="row">EasyList Cookie List</th><td>Cookie banners</td><td>Off</td></tr>
+      <tr><th scope="row">Fanboy and uBlock annoyances</th><td>Newsletter pop-ups, chat boxes, social buttons</td><td>Off</td></tr>
+      <tr><th scope="row">AdGuard Tracking and Mobile</th><td>More trackers, and ads on mobile sites</td><td>Off</td></tr>
+    </tbody>
+  </table></div>
+  <p>You can add any other list by its address. Blocking and hiding rules in the built-in lists refresh every 6 to 24 hours, without waiting for a new version of the extension.</p>
+</div></section>
+
+<section class="yt"><div class="wrap">
+  <h2>YouTube ads are removed before the player sees them</h2>
+  <p>YouTube sends the list of ads along with the video. OpenShield takes that list out, so there is usually nothing to skip. If an ad still arrives, it is muted, sped up and skipped.</p>
+  <p><a href="{{base}}block-youtube-ads/">How it blocks YouTube ads, and what it can’t block</a></p>
+</div></section>
+
+<section class="agent"><div class="wrap split">
+  <div>
+    <h2>Your AI agent can look after it</h2>
+    <p>OpenShield comes with an MCP server. Claude, or any other MCP client, can see what a page loads, find the ad and write the filter.</p>
+    <p>It’s off until you turn it on. Agents start with permission to look, and you decide whether they can change anything. Every change they make is logged.</p>
+    <p><a href="{{base}}ai-agents/">Connect an agent</a></p>
+  </div>
+  <div class="ask">
+    <p class="you">The cookie banner on this site came back. Get rid of it.</p>
+    <ol>
+      <li><code>inspect_page</code> finds the banner</li>
+      <li><code>remove_ad</code> tries a rule and checks the page</li>
+      <li><code>list_fixes</code> shows what changed, so you can undo it</li>
+    </ol>
+    <p class="cap">An example request, with the real tool names.</p>
+  </div>
+</div></section>
+
+<section class="priv"><div class="wrap">
+  <h2>Your browsing stays on your computer</h2>
+  <p class="lead">There is no account, no analytics and no OpenShield server. The extension goes online for these reasons only:</p>
+  <ul>
+    <li><b>To download filter lists</b> from the people who publish them. You can turn this off.</li>
+    <li><b>To talk to your agent</b> on your own computer, once you connect one.</li>
+    <li><b>To use a shared-fixes server</b>, if you enter the address of one.</li>
+  </ul>
+  <p><a href="{{base}}privacy/">Read the privacy policy</a></p>
+</div></section>
+
+<section class="start" id="install"><div class="wrap">
+  <h2>How do I install it?</h2>
+  <ol>
+    <li><a href="{{zip}}">Download OpenShield</a> and unzip it.</li>
+    <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+    <li>Choose <b>Load unpacked</b> and pick the unzipped folder.</li>
+  </ol>
+  <p><a href="{{base}}install/">Install guide, updates and building it yourself</a></p>
+</div></section>
+
+<section class="faq" id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Is OpenShield free?</summary><p>Yes. OpenShield is free and open source under the GPL, version 3 or later. There is no paid version. If you’d like to support it, you can <a href="{{sponsor}}">sponsor its developer on GitHub</a>.</p></details>
+  <details><summary>Does OpenShield work with Manifest V3?</summary><p>Yes. OpenShield was built for Manifest V3, the extension system Chrome requires today. It needs Chrome 123 or newer.</p></details>
+  <details><summary>Does OpenShield let any ads through on purpose?</summary><p>No. There is no “acceptable ads” program and no company can pay to be allowed. Ads show only on sites where you pause OpenShield, or when a rule misses one.</p></details>
+  <details><summary>Can I use my uBlock Origin or Adblock Plus filters?</summary><p>Mostly, yes. OpenShield reads Adblock Plus syntax and most uBlock Origin and AdGuard syntax, including procedural filters and scriptlets. Paste your filters into My filters and it marks any line it can’t use, with the reason.</p></details>
+  <details><summary>Why does it need to read all the websites I visit?</summary><p>An ad blocker has to see a page to remove ads from it. OpenShield does that work inside your browser and sends none of it to us.</p></details>
+  <details><summary>Does it work in Edge, Brave or Firefox?</summary><p>OpenShield is made and tested for Chrome. Other browsers based on Chromium 123 or newer may run it, but we haven’t tested them. It doesn’t run in Firefox.</p></details>
+  <details><summary>What can’t it do?</summary><p>It can’t remove sponsor messages that a creator records into a video, rewrite a page’s HTML before it loads, or work in other apps. Chrome also doesn’t let any extension change the Chrome Web Store or Chrome’s own pages.</p></details>
+</div></section>
+
+<section class="give"><div class="wrap">
+  <h2>Built in the open</h2>
+  <p>Read the code, report a site, or send a fix. If OpenShield saves you some time, you can help pay for more of it.</p>
+  <p class="act"><a class="btn" href="{{sponsor}}">Sponsor OpenShield</a> <a class="quiet" href="{{repo}}">Star it on GitHub</a></p>
+</div></section>

@@ -1,0 +1,46 @@
+OpenShield: Open Source Ad Blocker
+Copyright (C) 2026 Nathan Tarasiuk
+
+OpenShield is free software under the GNU General Public License, version 3 or
+(at your option) any later version. The full text is in LICENSE.txt. It comes
+with NO WARRANTY. Source code, including the scripts that build the files in
+rulesets/: https://github.com/Ntarasiuk/openshield
+
+The files in rulesets/ are converted from the filter lists below. OpenShield
+changes their format (Chrome rules, CSS and scriptlet settings) and leaves out
+filters Chrome can't run. None of these projects endorses OpenShield.
+
+EasyList, EasyPrivacy
+  The EasyList authors, https://easylist.to/
+  GPL-3.0-or-later (also offered under CC BY-SA 3.0 or later)
+  https://easylist.to/pages/licence.html
+
+EasyList Cookie List, Fanboy's Annoyance List
+  The EasyList authors and Fanboy, https://easylist.to/
+  CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+
+uBlock filters (Ads, Badware risks, Privacy, Quick fixes, Unbreak, Annoyances)
+  The uBlock Origin contributors, https://github.com/uBlockOrigin/uAssets
+  GPL-3.0
+
+AdGuard Base, Tracking Protection and Mobile Ads filters
+  AdGuard, https://github.com/AdguardTeam/AdguardFilters
+  GPL-3.0
+
+Peter Lowe's Ad and tracking server list
+  Peter Lowe, https://pgl.yoyo.org/adservers/
+  Used on the terms given on that page
+
+Online Malicious URL Blocklist
+  https://gitlab.com/malware-filter/urlhaus-filter
+  MIT and CC0-1.0, with data from abuse.ch URLhaus (CC0)
+
+Also included:
+
+UI SDK (vendor/)
+  https://github.com/vercel-labs/ui
+  Apache-2.0, full text in vendor/ui-sdk.LICENSE
+
+Figtree typeface (shared/fonts/)
+  The Figtree Project Authors
+  SIL Open Font License 1.1, full text in shared/fonts/OFL.txt
