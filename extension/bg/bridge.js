@@ -16,13 +16,19 @@ let currentUrl = '';
 let lastConnected = 0;
 let hubInfo = null;
 
+/** The hub must be on this computer; no other address is ever contacted. */
+export function isLocalHub(url) {
+  try { const u = new URL(url); return u.protocol === 'ws:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname); } catch { return false; }
+}
+
 export function bridgeStatus() {
   return { state, url: currentUrl, lastError, lastConnected, hub: hubInfo };
 }
 
 export function configureBridge({ enabled, url }, onCall) {
   handler = onCall;
-  if (!enabled) { disconnect(); state = 'off'; return; }
+  if (!enabled) { disconnect(); currentUrl = ''; state = 'off'; return; }
+  if (!isLocalHub(url)) { disconnect(); currentUrl = ''; state = 'error'; lastError = 'The hub address must be on this computer (ws://127.0.0.1).'; return; }
   if (ws && currentUrl === url && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   disconnect();
   currentUrl = url;

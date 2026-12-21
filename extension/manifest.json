@@ -26,11 +26,9 @@
   },
   "permissions": [
     "declarativeNetRequest",
-    "declarativeNetRequestFeedback",
     "storage",
     "unlimitedStorage",
     "scripting",
-    "tabs",
     "webNavigation",
     "webRequest",
     "alarms",

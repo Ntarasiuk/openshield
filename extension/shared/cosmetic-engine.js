@@ -46,7 +46,7 @@ export class CosmeticEngine {
     this.popupHosts = new Set();
     this.popupBlock = [];
     this.popupAllow = [];
-    this.replacedScriptlets = []; // [{ hosts:Set, map }] see list-delta.js
+    this.replacedScriptlets = []; // [{ hosts:Set, map }] bundled calls the worker injects itself
     this._alwaysCss = null;
   }
 

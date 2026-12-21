@@ -65,6 +65,15 @@ function check(name, ok, info = '') {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Call the API the way OpenShield's own pages do, as the user rather than an agent. */
+async function asUser(browser, extId, method, params) {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`chrome-extension://${extId}/options/options.html#sites`);
+    return await p.evaluate(async (m, x) => { const r = await chrome.runtime.sendMessage({ type: 'rpc', method: m, params: x }); if (r.error) throw new Error(r.error); return r.result; }, method, params);
+  } finally { await p.close(); }
+}
+
 async function main() {
   const server = http.createServer((req, res) => {
     if (req.url.startsWith('/popup')) { res.writeHead(200, { 'content-type': 'text/html' }); res.end(POPUP_PAGE); return; }
@@ -109,13 +118,24 @@ async function main() {
 
     if (['ads', 'broken', 'broken2', 'plain'].includes(PART)) await testFixes(browser, hub, sw, extId, base);
     if (PART === 'core') {
-    // Agent adds filters, like an MCP agent would.
-    const add = await hub.call('addFilters', {
+    const manifest = await sw.evaluate(() => chrome.runtime.getManifest());
+    check('only the needed permissions', !manifest.permissions.some((p) => ['tabs', 'declarativeNetRequestFeedback'].includes(p)), manifest.permissions.join());
+    // An agent adds blocking and hiding rules; scriptlets need the user.
+    const refused = await hub.call('addFilters', { filters: ['127.0.0.1##+js(set-constant, adsEnabled, false)'] }).then(() => null, (e) => e.message);
+    check('agents cannot add scriptlets', /Agents can't add scriptlets/.test(refused), refused);
+    const viaBackup = await hub.call('importSettings', { data: { format: 'openshield-backup-1', fixes: [{ id: 'x', undone: 1, filters: ['127.0.0.1##+js(aopr, x)'] }] } }).then(() => null, (e) => e.message);
+    check('nor slip one in through a backup', /Agents can't add scriptlets/.test(viaBackup), viaBackup);
+    const far = await hub.call('setSettings', { settings: { bridge: { url: 'ws://hub.example.com/extension' } } }).then(() => null, (e) => e.message);
+    check('the hub address must be on this computer', /on this computer/.test(far), far);
+    const ok = await hub.call('addFilters', { filters: ['127.0.0.1##.agent-made'], comment: 'e2e agent' });
+    check('agents can add hiding rules', ok.added === 1);
+
+    const add = await asUser(browser, extId, 'addFilters', {
       filters: ['127.0.0.1##.site-ad', '127.0.0.1##div.promo-card:has-text(Sponsored)', '/ads/banner.gif', '127.0.0.1##+js(set-constant, adsEnabled, false)', 'garbage##+js(not-a-scriptlet)'],
       comment: 'e2e test',
     });
-    check('agent addFilters accepted valid filters', add.added === 4, JSON.stringify(add.results.map((r) => r.added)));
-    check('agent addFilters rejected invalid filter', add.results[4].added === false, add.results[4].reason);
+    check('addFilters accepted valid filters', add.added === 4, JSON.stringify(add.results.map((r) => r.added)));
+    check('addFilters rejected invalid filter', add.results[4].added === false, add.results[4].reason);
 
     const page = await browser.newPage();
     await page.goto(base + '/', { waitUntil: 'load' });
@@ -132,7 +152,7 @@ async function main() {
     check('real content still visible', vis.content === true);
     check('generic cosmetic filter (EasyList) hides element', vis.generic === false);
     check('generic filter applies to late-inserted element', vis.late === false);
-    check('agent site cosmetic filter hides element', vis.site === false);
+    check('site cosmetic filter hides element', vis.site === false);
     check('procedural :has-text hides matching element', vis.proc1 === false);
     check('procedural leaves non-matching element', vis.proc2 === true);
     check('network filter blocks image', vis.imgLoaded === false);
@@ -143,6 +163,8 @@ async function main() {
     const tab = tabs.find((t) => t.url.startsWith(base));
     const log = await hub.call('getNetworkLog', { tabId: tab.id, onlyBlocked: true });
     check('network log records blocked requests', log.entries.length >= 2, log.entries.map((e) => e.url.slice(0, 60)).join(' | '));
+
+    check('blocked and replaced are counted separately', log.blocked === 1 && log.replaced === 1 && log.entries.every((e) => ['blocked', 'redirected'].includes(e.status)), `${log.blocked} blocked, ${log.replaced} replaced`);
 
     const insp = await hub.call('inspectPage', { tabId: tab.id });
     check('inspectPage returns page info', insp.url.startsWith(base) && Array.isArray(insp.candidates), `${insp.candidates.length} candidates`);
@@ -341,8 +363,8 @@ async function testUpdates({ hub, sw, browser, base }) {
   const b1 = await visit(base + '/upd');
   check('updated network rule blocks', b1.img === false);
   check('updated cosmetic rule hides', b1.ad === false);
-  check('updated scriptlet runs', b1.flag === true);
-  check('scriptlet removed upstream no longer runs', (await visit(`https://${HOST}/`)).bab === undefined);
+  check('a scriptlet in a download does not run', b1.flag === undefined, String(b1.flag));
+  check('packaged scriptlets keep working after an update', (await visit(`https://${HOST}/`)).bab === true);
   check('replaced bundled rules are switched off', drop.length > 0 && (await disabled('ubo-quick-fixes')) > 0, `${await disabled('ubo-quick-fixes')} off`);
 
   await serve({ '/quick-fixes.txt': '! Title: broken\n||only-one.example^\n' });
@@ -356,10 +378,15 @@ async function testUpdates({ hub, sw, browser, base }) {
   const b3 = await visit(base + '/upd');
   check('going back to the bundled text removes the delta', b3.img && b3.ad && b3.flag === undefined && (await visit(`https://${HOST}/`)).bab === true && (await disabled('ubo-quick-fixes')) === 0, JSON.stringify(b3));
 
-  const trusted = await hub.call('addFilters', { filters: ['127.0.0.1##+js(rpnt, script, a, b)'] }).then(() => null, (e) => e.message);
   const sneaky = await hub.call('addFilters', { filters: ['! x\n127.0.0.1##+js(trusted-create-html, body, <b>)'] }).then(() => null, (e) => e.message);
-  check('agents cannot add trusted scriptlets', !!trusted && !!sneaky, trusted);
+  check('agents cannot hide a scriptlet inside another line', /Agents can't add scriptlets/.test(sneaky), sneaky);
 
+  // A subscription: its blocking and hiding rules count, its scriptlets don't.
+  await serve({ '/custom.txt': '! Title: Custom\n/upd/new-ad.gif$image\n127.0.0.1##.upd-ad\n127.0.0.1##+js(set-constant, updFlag, true)\n127.0.0.1##+js(rpnt, script, a, b)\n127.0.0.1#@#+js()\n' });
+  const sub = await hub.call('addSubscription', { url: 'https://lists.example/custom.txt' });
+  const b4 = await visit(base + '/upd');
+  check('subscription: rules apply, scriptlets are ignored', !b4.img && !b4.ad && b4.flag === undefined, JSON.stringify(b4));
+  await hub.call('removeSubscription', { id: sub.id });
 }
 
 async function testFixes(browser, hub, sw, extId, base) {
@@ -436,7 +463,7 @@ async function testFixes(browser, hub, sw, extId, base) {
   // ---- this site is broken
   const cdn = `cdn.localhost:${new URL(base).port}`;
   const block = `||${cdn}/fx/$script,domain=site.localhost`;
-  await hub.call('setUserFilters', { text: [block, '##.trk-a', '##.trk-b', '##.story-body-q', 'site.localhost##+js(set-constant, siteReady, false)', 'site.localhost##+js(set-constant, unrelated, 1)'].join('\n') });
+  await asUser(browser, extId, 'setUserFilters', { text: [block, '##.trk-a', '##.trk-b', '##.story-body-q', 'site.localhost##+js(set-constant, siteReady, false)', 'site.localhost##+js(set-constant, unrelated, 1)'].join('\n') });
   let s;
   let tab;
   if (PART === 'broken') {

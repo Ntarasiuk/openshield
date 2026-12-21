@@ -168,10 +168,10 @@ export function isTrustedScriptlet(name) {
   return name.startsWith('trusted-');
 }
 
-/** True if a filter line would run a trusted scriptlet. */
-export function usesTrustedScriptlet(line) {
+/** True if a filter line would run a scriptlet. */
+export function usesScriptlet(line) {
   const f = parseFilter(String(line));
-  return f.kind === 'cosmetic' && f.type === 'scriptlet' && !f.exception && isTrustedScriptlet(f.call[0]);
+  return f.kind === 'cosmetic' && f.type === 'scriptlet' && !f.exception;
 }
 
 // Values for "!#if" blocks in lists. We're closest to uBO Lite: Chrome, MV3,
@@ -858,7 +858,9 @@ function hostFromPattern(pattern) {
 /**
  * Compile an entire filter list.
  * @param {string} text  raw list text
- * @param {object} [o]   { maxRegex = 900, trusted = false, blockDocuments = false }
+ * @param {object} [o]   { maxRegex = 900, trusted = false, blockDocuments = false, scriptlets = true }
+ *   scriptlets: false drops every +js() line, exceptions too. Use it for anything
+ *   that came over the network: what runs in pages is decided by the package.
  * @returns {{ rules: object[], cosmetic: object, stats: object, errors: {line:string, reason:string}[] }}
  */
 export function compileFilterList(text, o = {}) {
@@ -953,6 +955,11 @@ function* compileSteps(text, o) {
     // cosmetic
     const { include, exclude } = f.domains;
     if (f.type === 'scriptlet') {
+      if (o.scriptlets === false) {
+        stats.unsupported++;
+        if (errors.length < 5000) errors.push({ line, reason: 'scriptlets in downloaded lists are ignored' });
+        continue;
+      }
       if (!o.trusted && !f.exception && isTrustedScriptlet(f.call[0])) {
         stats.unsupported++;
         if (errors.length < 5000) errors.push({ line, reason: `scriptlet "${f.call[0]}" is only allowed from trusted lists` });

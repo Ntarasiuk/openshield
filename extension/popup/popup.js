@@ -41,10 +41,12 @@ async function render() {
       rpc('getDetected', { tabId: tab.id }).catch(() => null),
     ]);
     const n = active ? active.blocked : 0;
+    const stood = active ? active.replaced : 0;
     const p = pops ? pops.blocked.length : 0;
     $('siteHint').textContent = !status.enabled ? 'Turn OpenShield on below to block ads again.'
       : allowed ? 'Ads are allowed here.'
-      : (n ? `${fmt(n)} ad and tracker request${n === 1 ? '' : 's'} blocked on this page` : 'Nothing blocked on this page yet')
+      : (n ? `${fmt(n)} request${n === 1 ? '' : 's'} blocked on this page` : stood ? 'On this page' : 'Nothing blocked on this page yet')
+        + (stood ? `${n ? ',' : ''} ${fmt(stood)} ad script${stood === 1 ? '' : 's'} replaced with a harmless stand-in` : '')
         + (p ? `, and ${fmt(p)} pop-up${p === 1 ? '' : 's'} stopped.` : '.');
     $('foundRow').hidden = !(working && det && det.total);
     if (det) { $('foundText').textContent = `${fmt(det.total)} more hidden by ad detection.`; $('foundText').title = det.items.join('\n'); }

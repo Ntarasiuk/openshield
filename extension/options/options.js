@@ -89,7 +89,7 @@ async function renderLists() {
   const auto = lists.filter((l) => l.enabled && l.autoUpdates);
   if (auto.length) {
     const failed = auto.filter((l) => l.updateError).length;
-    $('updateInfo').textContent = `Downloads fresh copies in the background. No rebuild or reload needed. All lists checked since ${new Date(Math.min(...auto.map((l) => l.checkedAt))).toLocaleString()}${failed ? `. ${failed} could not be updated (see below)` : ''}.`;
+    $('updateInfo').textContent = `Downloads fresh blocking and hiding rules in the background. Page scripts only change with an OpenShield update. All lists checked since ${new Date(Math.min(...auto.map((l) => l.checkedAt))).toLocaleString()}${failed ? `. ${failed} could not be updated (see below)` : ''}.`;
   }
   $('listError').hidden = !error;
   if (error) $('listError').textContent = `Chrome refused some lists (${error.failed.join(', ')}): ${error.message}. Turn off a large list to make room.`;
@@ -286,11 +286,12 @@ async function renderActivity(params) {
     tabId: want, limit: 500, onlyBlocked: $('actBlocked').checked,
     onlyThirdParty: $('act3p').checked, search: $('actSearch').value,
   });
-  $('actSummary').textContent = `${fmt(log.total)} requests recorded, ${fmt(log.blocked)} blocked. Showing ${fmt(log.entries.length)}.`;
+  $('actSummary').textContent = `${fmt(log.total)} requests recorded, ${fmt(log.blocked)} blocked, ${fmt(log.replaced)} replaced. Showing ${fmt(log.entries.length)}.`
+    + (log.partial ? ' Older requests on this page are counted but no longer listed. Reload the page for the full list.' : '');
   $('actBody').replaceChildren(...log.entries.slice().reverse().map((e) => el('tr', { class: e.blocked ? 'blocked' : '' },
     el('td', { title: String(e.status) }, e.blocked ? (e.status === 'redirected' ? 'replaced' : 'blocked') : /^\d+$/.test(e.status) ? String(e.status) : /ERR/.test(e.status) ? 'failed' : String(e.status)),
     el('td', {}, e.type + (e.thirdParty ? ' · 3p' : '')),
-    el('td', { class: 'url', title: e.url + (e.rule ? `\nrule: ${e.rule.ruleset} #${e.rule.ruleId}` : '') }, e.url),
+    el('td', { class: 'url', title: e.url }, e.url),
     el('td', {}, e.blocked ? '' : quiet('Block', async () => {
       const f = `||${e.host}^`;
       const r = await rpc('addFilters', { filters: [f], comment: 'From page activity' });
@@ -305,6 +306,11 @@ onPress('actRefresh', () => renderActivity());
 
 // ------------------------------------------------------------- agent
 
+/** Paths of this copy, written by `npm run build`. Store installs don't have the file. */
+const installInfo = () => new Promise((res) => {
+  chrome.runtime.getPackageDirectoryEntry((dir) => dir.getFile('install-info.json', {}, () => fetch('../install-info.json').then((r) => r.json()).then(res, () => res(null)), () => res(null)));
+});
+
 async function renderAgent() {
   const waiting = await rpc('getRequests', {});
   $('requestList').replaceChildren(...(waiting.length ? waiting.map((r) => el('li', {}, el('span', {}, r.text, r.page ? el('small', { class: 'muted' }, ` ${r.page}`) : null),
@@ -317,12 +323,12 @@ async function renderAgent() {
   const b = st.bridge;
   const label = { off: 'Agent connections are off.', connecting: 'Connecting…', connected: 'Your agent is connected.', error: 'Your agent isn’t running. Start it, or run npm run hub.' }[b.state];
   $('bridgeStatus').replaceChildren(el('span', { class: 'dot ' + (b.state === 'connected' ? 'ok' : b.state === 'off' ? '' : 'warn') }), label);
-  const info = await fetch(chrome.runtime.getURL('install-info.json')).then((r) => r.json()).catch(() => null);
+  const info = await installInfo();
   const root = (info && info.root) || (b.hub && b.hub.root) || '';
   const node = (info && info.node) || 'node';
-  const server = root ? `${root}/agent/mcp-server.mjs` : '<OpenShield folder>/agent/mcp-server.mjs';
-  $('installRoot').textContent = root ? `cd "${root}" && npm install` : 'cd <OpenShield folder> && npm install';
-  $('mcpCmd').textContent = `claude mcp add --scope user openshield -- ${node} ${server}`;
+  const server = root ? `${root}/agent/mcp-server.mjs` : '/full/path/to/openshield/agent/mcp-server.mjs';
+  $('installRoot').textContent = root ? `cd "${root}" && npm install` : 'cd /full/path/to/openshield && npm install';
+  $('mcpCmd').textContent = `claude mcp add --scope user openshield -- "${node}" "${server}"`;
   $('mcpJson').textContent = JSON.stringify({ mcpServers: { openshield: { command: node, args: [server] } } }, null, 2);
   const log = await rpc('getAgentLog');
   $('agentLog').replaceChildren(...(log.length ? log.slice().reverse().map((e) => el('tr', {},

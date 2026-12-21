@@ -4,13 +4,13 @@
 // update is stored as a small delta against the bundled build:
 //   rules      ids of static rules to switch off + rules to add dynamically
 //   cosmetic   per-host / per-selector patch
-//   scriptlets extra calls to inject, and hosts whose bundled calls are obsolete
+// Scriptlets are never part of an update: they only ever come from the package.
 // Pure module: used by the service worker, the build and the tests.
 
 import { CosmeticEngine } from './cosmetic-engine.js';
 
 const ARRAY_FIELDS = ['generic', 'genericExceptions', 'generichide', 'elemhide', 'specifichide', 'popupHosts', 'popupBlock', 'popupAllow'];
-const MAP_FIELDS = ['hostHide', 'hostUnhide', 'hostProcedural', 'hostStyle', 'hostScriptlets', 'hostScriptletExceptions'];
+const MAP_FIELDS = ['hostHide', 'hostUnhide', 'hostProcedural', 'hostStyle'];
 
 const ruleKey = ({ id, ...r }) => JSON.stringify(r);
 
@@ -48,6 +48,7 @@ export function applyCosmeticPatch(c, patch) {
     c[f] = (c[f] || []).filter((v) => !gone.has(typeof v === 'string' ? v : JSON.stringify(v))).concat(add);
   }
   for (const [f, m] of Object.entries(patch.maps)) {
+    if (!MAP_FIELDS.includes(f)) continue; // e.g. scriptlets in an update stored by an older version
     c[f] = c[f] || {};
     for (const [h, v] of Object.entries(m)) { if (v === null) delete c[f][h]; else c[f][h] = v; }
   }
@@ -68,41 +69,13 @@ export function staticScriptletMap(cosmetic) {
 /** Same host, or one is a subdomain of the other. */
 export const relatedHosts = (a, b) => a === b || a.endsWith('.' + b) || b.endsWith('.' + a);
 
-/**
- * add:      calls that are new for a host whose bundled calls are all still valid
- * replaced: hosts where a bundled call was removed; their shards must not run
- * full:     complete new calls for everything related to a replaced host
- */
-export function diffScriptlets(oldCosmetic, newCosmetic) {
-  const a = staticScriptletMap(oldCosmetic);
-  const b = staticScriptletMap(newCosmetic);
-  const add = {};
-  const replaced = [];
-  for (const h of new Set([...Object.keys(a), ...Object.keys(b)])) {
-    const was = new Set((a[h] || []).map((c) => JSON.stringify(c)));
-    const now = (b[h] || []).map((c) => JSON.stringify(c));
-    const nowSet = new Set(now);
-    if ([...was].some((c) => !nowSet.has(c))) { replaced.push(h); continue; }
-    const extra = now.filter((c) => !was.has(c)).map((c) => JSON.parse(c));
-    if (extra.length) add[h] = extra;
-  }
-  const full = {};
-  if (replaced.length) {
-    const set = new Set(replaced);
-    const above = new Set(replaced.flatMap((h) => { const l = h.split('.'); return l.slice(1).map((_, i) => l.slice(i + 1).join('.')); }));
-    for (const h of Object.keys(b)) {
-      const l = h.split('.');
-      if (above.has(h) || l.some((_, i) => set.has(l.slice(i).join('.')))) full[h] = b[h];
-    }
-  }
-  return { add, replaced, full };
-}
+/** Cosmetic data without anything that runs or turns off scriptlets. */
+export const withoutScriptlets = (c) => ({ ...c, hostScriptlets: {}, hostScriptletExceptions: {} });
 
 export function diffList(oldRules, oldCosmetic, compiled) {
   return {
     rules: diffRules(oldRules, compiled.rules),
     cosmetic: diffCosmetic(oldCosmetic, compiled.cosmetic),
-    scriptlets: diffScriptlets(oldCosmetic, compiled.cosmetic),
   };
 }
 

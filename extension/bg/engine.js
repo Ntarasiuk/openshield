@@ -3,7 +3,7 @@
 
 import { compileFilterList, emptyCosmetic } from '../shared/filter-compiler.js';
 import { CosmeticEngine, hostKeys } from '../shared/cosmetic-engine.js';
-import { applyCosmeticPatch, relatedHosts } from '../shared/list-delta.js';
+import { applyCosmeticPatch, relatedHosts, withoutScriptlets } from '../shared/list-delta.js';
 import { runScriptlets } from '../shared/scriptlets.js';
 import { getSettings, getListIndex, get, set } from './state.js';
 import { track } from './perf.js';
@@ -27,7 +27,7 @@ export async function compileUserFilters() {
 
 export async function compileSubscription(sub) {
   const text = await get('sub:' + sub.id, '');
-  const c = compileFilterList(text, { maxRegex: 200 });
+  const c = compileFilterList(text, { maxRegex: 200, scriptlets: false });
   await set('compiled:sub:' + sub.id, { rules: c.rules, cosmetic: c.cosmetic });
   return c;
 }
@@ -43,7 +43,9 @@ async function dynamicSources() {
     out.push({ id: 'sub:' + s.id, data });
   }
   if (shared) out.push({ id: 'community', data: shared });
-  return out;
+  // Only the user's own filters may name scriptlets. Compiling already drops them
+  // from downloads; this also covers data saved by an older version.
+  return out.map((s) => (s.id === 'user' || !s.data.cosmetic ? s : { ...s, data: { ...s.data, cosmetic: withoutScriptlets(s.data.cosmetic) } }));
 }
 
 // ----------------------------------------------------------- list updates
@@ -211,7 +213,7 @@ export function setSiteTest(test) {
   syncChain = syncChain.then(async () => {
     if (test) await chrome.storage.session.set({ siteTest: test }); else await chrome.storage.session.remove('siteTest');
     const settings = await getSettings();
-    await syncContentScripts(settings, await activeUpdates(settings));
+    await syncContentScripts(settings);
     invalidateEngine();
     await getEngine();
   }).catch((e) => console.error('[OpenShield] site test failed', e));
@@ -234,15 +236,10 @@ async function loadEngine() {
       const up = updates.get(id);
       if (up) applyCosmeticPatch(c, up.cosmetic);
       for (const h of selfInjected) {
-        if (up && up.scriptlets.replaced.some((x) => relatedHosts(x, h))) continue; // handled below
         const map = Object.fromEntries(Object.entries(c.hostScriptlets || {}).filter(([k]) => !k.endsWith('.*') && relatedHosts(k, h)));
         if (Object.keys(map).length) e.replacedScriptlets.push({ hosts: new Set([h]), map });
       }
       c.hostScriptlets = Object.fromEntries(Object.entries(c.hostScriptlets || {}).filter(([h]) => h.endsWith('.*')));
-      if (up) {
-        Object.assign(c.hostScriptlets, up.scriptlets.add);
-        if (up.scriptlets.replaced.length) e.replacedScriptlets.push({ hosts: new Set(up.scriptlets.replaced), map: up.scriptlets.full });
-      }
       e.add(c);
     } catch { /* list without cosmetic data */ }
   }));
@@ -313,7 +310,7 @@ function hostToMatches(h) {
   return [`*://*.${h}/*`]; // also matches the bare host itself
 }
 
-async function syncContentScripts(settings, updates) {
+async function syncContentScripts(settings) {
   const t0 = performance.now();
   const allowlist = await get('allowlist', []);
   const exclude = allowlist.flatMap(hostToMatches);
@@ -334,9 +331,8 @@ async function syncContentScripts(settings, updates) {
     for (const l of index) {
       if (!enabled.has(l.id)) continue;
       if (l.scriptletShards) {
-        const obsolete = [...new Set([...(updates.get(l.id)?.scriptlets.replaced || []), ...selfInjected])];
         for (const sh of await getShards(l.id)) {
-          const off = obsolete.filter((h) => sh.hosts.some((x) => relatedHosts(x, h)));
+          const off = selfInjected.filter((h) => sh.hosts.some((x) => relatedHosts(x, h)));
           desired.push({
             ...(off.length ? { excludeMatches: off.flatMap(hostToMatches) } : {}),
             id: `os-sl-${sh.file.replace(/\.js$/, '')}`, js: ['rulesets/scriptlet-runner.js', `rulesets/${sh.file}`],
@@ -409,7 +405,7 @@ async function syncContentScripts(settings, updates) {
   await set('contentScriptErrors', failures);
 }
 
-/** Inject dynamic (user/subscription) scriptlets into a frame as early as possible. */
+/** Inject the user's own scriptlets, and bundled ones not registered with Chrome, into a frame as early as possible. */
 export async function injectDynamicScriptlets(tabId, frameId, url, skip = null) {
   const e = await getEngine();
   let host;
@@ -447,7 +443,7 @@ export function syncAll({ recompileUser = false, subs = [] } = {}) {
     let applied;
     await step('dynamicRules', async () => { applied = await syncDynamicRules(settings, updates); });
     await step('disabledRules', () => syncDisabledRules(settings, updates, applied));
-    await step('contentScripts', () => syncContentScripts(settings, updates));
+    await step('contentScripts', () => syncContentScripts(settings));
     invalidateEngine();
     await step('engine', () => getEngine());
   }).catch((e) => console.error('[OpenShield] sync failed', e));

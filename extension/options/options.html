@@ -49,12 +49,12 @@
       <p class="lead">Public lists of ads and trackers, kept up by volunteers. The default ones suit most people.</p>
       <div id="listError" class="banner err" hidden></div>
       <div class="rows">
-        <ui-field class="row"><div><ui-field-label>Keep lists up to date</ui-field-label><ui-field-description id="updateInfo">Downloads fresh copies in the background. No rebuild or reload needed.</ui-field-description></div><ui-switch id="autoUpdate"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Keep lists up to date</ui-field-label><ui-field-description id="updateInfo">Downloads fresh blocking and hiding rules in the background. Page scripts only change with an OpenShield update.</ui-field-description></div><ui-switch id="autoUpdate"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
       </div>
       <div class="row-end"><ui-button><button id="updateLists">Check for updates now</button></ui-button></div>
       <div id="listGroups"></div>
       <h2>Custom subscriptions</h2>
-      <p class="muted">Add any filter list URL (Adblock Plus, uBlock Origin, AdGuard or hosts format).</p>
+      <p class="muted">Add any filter list URL (Adblock Plus, uBlock Origin, AdGuard or hosts format). Its blocking and hiding rules are used; scriptlets (<code>+js</code>) in it are ignored.</p>
       <form id="subForm" class="inline-form">
         <ui-input><input type="url" id="subUrl" placeholder="https://example.com/filters.txt" aria-label="Filter list address" required></ui-input>
         <ui-button><button type="submit" data-variant="solid">Subscribe</button></ui-button>
@@ -178,6 +178,9 @@
         <ui-button><button id="actRefresh">Refresh</button></ui-button>
       </div>
       <p class="muted" id="actSummary"></p>
+      <ui-collapsible><ui-collapsible-trigger><button>What this can’t show</button></ui-collapsible-trigger><ui-collapsible-panel hidden>
+        <p class="muted">Chrome tells OpenShield that a request was blocked, but not which rule or list did it. If you use another blocker, its blocks are counted here too. Tracking codes removed from an address, rules that only change a page’s permissions, and requests made outside a tab are not counted.</p>
+      </ui-collapsible-panel></ui-collapsible>
       <table class="log"><thead><tr><th>Status</th><th>Type</th><th>URL</th><th></th></tr></thead><tbody id="actBody"></tbody></table>
     </section>
 
@@ -192,7 +195,7 @@
       <div class="status-line" id="bridgeStatus"></div>
       <h2>Set up (one time)</h2>
       <ol class="steps">
-        <li>Install the agent’s dependencies (skip if you already ran it):
+        <li>The agent program is separate from this extension. It is in the <code>agent</code> folder of OpenShield’s source code and needs Node.js 20 or newer. Install what it needs (skip if you already ran it):
           <pre id="installRoot"></pre></li>
         <li>Add the MCP server to your agent. For Claude Code:
           <pre id="mcpCmd"></pre>

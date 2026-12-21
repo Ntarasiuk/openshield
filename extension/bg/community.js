@@ -54,7 +54,7 @@ export async function syncCommunity({ force = false } = {}) {
     if (st.time && feed.time < st.time) throw new Error('The server sent an older feed than last time, so it was ignored');
     const fixes = [];
     for (const f of (feed.fixes || []).slice(0, MAX_FIXES)) { try { fixes.push(cleanFix(f)); } catch { /* not allowed here */ } }
-    const compiled = compileFilterList(fixes.flatMap((f) => f.filters).join('\n'), { maxRegex: 0 });
+    const compiled = compileFilterList(fixes.flatMap((f) => f.filters).join('\n'), { maxRegex: 0, scriptlets: false });
     await set('compiled:community', { rules: compiled.rules, cosmetic: compiled.cosmetic });
     Object.assign(st, { time: feed.time, fixes, error: null });
     await set('communityState', st);

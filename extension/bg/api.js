@@ -2,11 +2,11 @@
 // the bridge) all call exactly these methods, so anything a human can do in
 // the UI, an agent can do too — and vice versa.
 
-import { explainFilter, parseFilter, usesTrustedScriptlet } from '../shared/filter-compiler.js';
+import { explainFilter, parseFilter, usesScriptlet } from '../shared/filter-compiler.js';
 import { getSettings, updateSettings, get, set, getListIndex, normalizeHost, hostnameOf } from './state.js';
 import { syncAll, getEngine, enabledListIds } from './engine.js';
-import { getTabLog, getTabBlocked, sessionBlocked, getBlockedPopups } from './netlog.js';
-import { bridgeStatus } from './bridge.js';
+import { getTabLog, getTabBlocked, getTabReplaced, sessionBlocked, getBlockedPopups, logReady } from './netlog.js';
+import { bridgeStatus, isLocalHub } from './bridge.js';
 import { updateLists } from './updater.js';
 import { snapshot as perfSnapshot, resetPerf } from './perf.js';
 import * as fixer from './fixer.js';
@@ -33,7 +33,7 @@ async function resolveTab(tabId) {
     return t;
   }
   const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (t && !/^(chrome|chrome-extension|devtools|edge|about):/.test(t.url || '')) return t;
+  if (t && /^(https?|file):/.test(t.url || '')) return t;
   // Last focused window might be the popup/devtools — fall back to any active http tab.
   const tabs = await chrome.tabs.query({ active: true });
   const web = tabs.find((x) => /^https?:/.test(x.url || ''));
@@ -133,6 +133,7 @@ export const api = {
   async getSettings() { return getSettings(); },
 
   async setSettings({ settings }) {
+    if (settings.bridge?.url !== undefined && !isLocalHub(settings.bridge.url)) throw new Error('The hub address must be on this computer (ws://127.0.0.1 or ws://localhost).');
     const s = await updateSettings((cur) => {
       for (const k of ['popupBlocking', 'popupGuard', 'overlayGuard', 'logRequests', 'autoUpdate', 'autoDetect']) if (k in settings) cur[k] = !!settings[k];
       if (settings.bridge) Object.assign(cur.bridge, settings.bridge);
@@ -216,7 +217,7 @@ export const api = {
 
   async _fetchSub(sub) {
     try {
-      const res = await fetch(sub.url, { cache: 'no-store' });
+      const res = await fetch(sub.url, { cache: 'no-store', credentials: 'omit' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       if (text.length > 20_000_000) throw new Error('List too large');
@@ -338,13 +339,14 @@ export const api = {
 
   // ---- tabs & pages (agent eyes)
   async listTabs() {
+    // Chrome only gives addresses and titles of pages OpenShield can work on.
     const tabs = await chrome.tabs.query({});
-    return tabs.map((t) => ({ id: t.id, windowId: t.windowId, active: t.active, url: t.url, title: t.title, blocked: getTabBlocked(t.id) }));
+    return tabs.map((t) => ({ id: t.id, windowId: t.windowId, active: t.active, url: t.url || '', title: t.title || '', blocked: getTabBlocked(t.id) }));
   },
 
   async getActiveTab({ tabId } = {}) {
     const t = await resolveTab(tabId);
-    return { id: t.id, url: t.url, title: t.title, blocked: getTabBlocked(t.id) };
+    return { id: t.id, url: t.url || '', title: t.title || '', blocked: getTabBlocked(t.id), replaced: getTabReplaced(t.id) };
   },
 
   async getNetworkLog({ tabId, limit, onlyBlocked, onlyThirdParty, search, types } = {}) {
@@ -600,21 +602,28 @@ function summarizeParse(p) {
 }
 
 /**
- * trusted-* scriptlets can run arbitrary code in a page. An agent reads web
- * pages, and a page could try to talk it into adding one, so new ones must be
- * typed by the user in "My filters". Ones already there are left alone.
+ * Scriptlets change how a page's own code runs, so only the package and the
+ * user decide which ones do. An agent's request comes from outside (and an agent
+ * reads web pages, which could try to talk it into one): it can add blocking and
+ * hiding rules, and has to ask the user to paste a scriptlet into "My filters".
+ * Lines already there are left alone.
  */
-async function refuseTrustedFilters(method, p) {
+async function refuseScriptlets(method, p) {
   let lines = [];
   if (method === 'addFilters') lines = Array.isArray(p.filters) ? p.filters : splitLines(p.filters);
   else if (method === 'setUserFilters') lines = splitLines(p.text);
-  else if (method === 'importSettings') lines = splitLines((typeof p.data === 'string' ? JSON.parse(p.data) : p.data || {}).userFilters);
+  else if (method === 'importSettings') {
+    const d = (typeof p.data === 'string' ? JSON.parse(p.data) : p.data) || {};
+    // The history matters too: undoing or redoing a fix writes its rules back.
+    const old = (Array.isArray(d.fixes) ? d.fixes : []).flatMap((f) => [f?.filters, f?.removed].flat()).filter((x) => typeof x === 'string');
+    lines = [...splitLines(d.userFilters), ...old];
+  }
   // One "filter" may contain line breaks, which become separate filters once saved.
-  const bad = lines.flatMap(splitLines).map((l) => l.trim()).filter((l) => l && usesTrustedScriptlet(l));
-  if (!bad.length) return;
+  const found = lines.flatMap(splitLines).map((l) => l.trim()).filter((l) => l && usesScriptlet(l));
+  if (!found.length) return;
   const have = new Set(splitLines(await get('userFilters', '')).map((l) => l.trim()));
-  const fresh = bad.find((l) => !have.has(l));
-  if (fresh) throw new Error(`Agents can't add trusted scriptlets (they can run any code in the page). Ask the user to paste this into My filters: ${fresh}`);
+  const fresh = found.find((l) => !have.has(l));
+  if (fresh) throw new Error(`Agents can't add scriptlets (they change how a page's own code runs). Ask the user to paste this into My filters: ${fresh}`);
 }
 
 /**
@@ -629,12 +638,13 @@ export async function callApi(method, params, source = 'ui') {
     if (!s.bridge.allowWrite) throw new Error('Agent write access is disabled in OpenShield → Agent settings');
   }
   if (source === 'agent' && USER_ONLY.has(method)) throw new Error('Only the user can change or use sharing, on the Fixes page in OpenShield settings.');
-  if (source === 'agent') await refuseTrustedFilters(method, params || {});
+  if (source === 'agent') await refuseScriptlets(method, params || {});
   if (source === 'agent' && method === 'importSettings') {
     const d = typeof params.data === 'string' ? JSON.parse(params.data) : params.data;
     if (d && d.settings) d.settings.community = (await getSettings()).community;
     params = { ...params, data: d };
   }
+  await logReady;
   let result;
   try {
     result = await fn.call(api, params || {});

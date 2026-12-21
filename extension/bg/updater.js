@@ -1,6 +1,8 @@
 // Automatic updates for the bundled lists. Each enabled list is re-downloaded
 // from its own source, compiled here with the same compiler as the build, and
 // stored as a delta (see shared/list-delta.js) that engine.js applies.
+// Downloads supply blocking and hiding rules only. Scriptlets in them are
+// ignored; the ones that run are those in the package.
 
 import { compileFilterListAsync } from '../shared/filter-compiler.js';
 import { diffList, updateInterval } from '../shared/list-delta.js';
@@ -64,7 +66,7 @@ async function updateOne(l, st, text) {
   if (st && st.base === l.builtAt && st.hash === hash) return { status: { ...st, ...next }, changed: false };
 
   const t0 = performance.now();
-  const compiled = await compileFilterListAsync(text, { trusted: !!l.trusted, blockDocuments: !!l.blockDocuments });
+  const compiled = await compileFilterListAsync(text, { scriptlets: false, blockDocuments: !!l.blockDocuments });
   // A truncated or emptied list must never replace a good one.
   if (compiled.stats.lines < l.filterCount * 0.5) {
     throw new Error(`only ${compiled.stats.lines} filters (expected about ${l.filterCount}); kept the previous version`);
@@ -73,7 +75,7 @@ async function updateOne(l, st, text) {
   delta.rules.add = await supportedRules(delta.rules.add);
   const maxOff = chrome.declarativeNetRequest.MAX_NUMBER_OF_DISABLED_STATIC_RULES || 5000;
   if (delta.rules.disable.length > maxOff || delta.rules.add.length > 10000) {
-    throw new Error('this copy is too far behind to update in place; run "npm run build" and reload the extension');
+    throw new Error('too much has changed since this version of OpenShield; the next extension update will bring it up to date');
   }
   await set('listUpdate:' + l.id, { base: l.builtAt, ...delta });
   track('update:' + l.id, performance.now() - t0, text.length);
