@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OpenShield settings</title>
+  <meta name="viewport" content="width=device-width">
+  <link rel="stylesheet" href="../vendor/ui-sdk.css">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <aside>
+    <a class="brand" href="#welcome"><img src="../icons/icon48.png" alt="" width="26" height="26">OpenShield</a>
+    <nav aria-label="Settings">
+      <a href="#lists">Filter lists</a>
+      <a href="#fixes">Fixes</a>
+      <a href="#filters">My filters</a>
+      <a href="#sites">Paused sites</a>
+      <a href="#popups" class="gap">Pop-ups</a>
+      <a href="#youtube">YouTube</a>
+      <a href="#activity" class="gap">Page activity</a>
+      <a href="#agent">Agent control</a>
+      <a href="#backup">Backup</a>
+    </nav>
+    <div class="side-status" id="sideStatus"></div>
+  </aside>
+
+  <main>
+    <!-- Welcome -->
+    <section id="welcome" class="view">
+      <div class="hello">
+        <h1>You’re protected.</h1>
+        <p>OpenShield is already blocking ads, trackers and YouTube ads. There’s nothing to set up. Pin the shield to your toolbar so it’s one click away.</p>
+      </div>
+      <h2>When something isn’t right, click the shield</h2>
+      <dl class="ways">
+        <div><dt>You see an ad</dt><dd>Press <b>I see an ad</b>. It’s removed, the page is checked, and you can undo it.</dd><dd><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>A</kbd></dd></div>
+        <div><dt>A site stopped working</dt><dd>Press <b>This site is broken</b>. Only the rule at fault is relaxed.</dd><dd></dd></div>
+        <div><dt>You want something gone</dt><dd>Type it, like “hide Shorts” or “no newsletter pop-ups anywhere”.</dd><dd></dd></div>
+        <div><dt>You want to point at it</dt><dd>Right-click it and choose <b>Block element…</b></dd><dd><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>B</kbd></dd></div>
+        <div><dt>You want ads on a site</dt><dd>Turn the big switch off to pause blocking there.</dd><dd><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>P</kbd></dd></div>
+      </dl>
+      <p class="muted">Claude or another AI agent can do all of this for you. <a href="#agent">Set up agent control</a></p>
+    </section>
+
+    <!-- Lists -->
+    <section id="lists" class="view">
+      <h1>Filter lists</h1>
+      <p class="lead">Public lists of ads and trackers, kept up by volunteers. The default ones suit most people.</p>
+      <div id="listError" class="banner err" hidden></div>
+      <div class="rows">
+        <ui-field class="row"><div><ui-field-label>Keep lists up to date</ui-field-label><ui-field-description id="updateInfo">Downloads fresh copies in the background. No rebuild or reload needed.</ui-field-description></div><ui-switch id="autoUpdate"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+      </div>
+      <div class="row-end"><ui-button><button id="updateLists">Check for updates now</button></ui-button></div>
+      <div id="listGroups"></div>
+      <h2>Custom subscriptions</h2>
+      <p class="muted">Add any filter list URL (Adblock Plus, uBlock Origin, AdGuard or hosts format).</p>
+      <form id="subForm" class="inline-form">
+        <ui-input><input type="url" id="subUrl" placeholder="https://example.com/filters.txt" aria-label="Filter list address" required></ui-input>
+        <ui-button><button type="submit" data-variant="solid">Subscribe</button></ui-button>
+      </form>
+      <div id="subs"></div>
+      <div class="row-end"><ui-button><button id="updateSubs">Update subscriptions now</button></ui-button></div>
+    </section>
+
+    <!-- Fixes -->
+    <section id="fixes" class="view">
+      <h1>Fixes</h1>
+      <p class="lead">Say what you want gone. Everything OpenShield fixed for you is listed below, and each one can be undone.</p>
+      <form id="sayForm" class="inline-form">
+        <ui-input><input id="sayInput" maxlength="200" placeholder="no newsletter pop-ups anywhere" aria-label="Say what to hide" autocomplete="off"></ui-input>
+        <ui-button><button type="submit" data-variant="solid">Preview</button></ui-button>
+      </form>
+      <div id="sayResult" class="banner" role="status" hidden></div>
+      <p class="muted" id="sayExamples"></p>
+      <h2>History</h2>
+      <div id="fixList"></div>
+      <h2>Ad detection</h2>
+      <div class="rows">
+        <ui-field class="row"><div><ui-field-label>Hide ads no list knows</ui-field-label><ui-field-description>Recognises ads by “Sponsored” labels, standard ad sizes, auction code and paid links. Needs two different signs before hiding anything.</ui-field-description></div><ui-switch id="autoDetect"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+      </div>
+      <ul id="detectOff" class="list"></ul>
+      <h2>Shared fixes</h2>
+      <p class="muted">Get fixes other people have confirmed, and share yours. This needs a server you trust. Sharing sends only the site’s name and the rule, and only when you press Share.</p>
+      <form id="shareForm">
+        <div class="two">
+          <ui-field><ui-field-label>Server address</ui-field-label><ui-input><input id="shareUrl" type="url" placeholder="https://fixes.example.com"></ui-input></ui-field>
+          <ui-field><ui-field-label>Server’s public key</ui-field-label><ui-input><input id="shareKey" class="mono" autocomplete="off"></ui-input></ui-field>
+        </div>
+        <div class="row-end"><span id="shareMsg" class="muted" role="status"></span><span class="spacer"></span><ui-button><button id="shareCheck" type="button">Check now</button></ui-button><ui-button><button id="shareSave" type="submit" data-variant="solid">Turn on</button></ui-button></div>
+      </form>
+    </section>
+
+    <!-- My filters -->
+    <section id="filters" class="view">
+      <h1>My filters</h1>
+      <p class="lead">Your own rules, one per line. Changes take effect when you save. Comments start with <code>!</code>.</p>
+      <div class="editor">
+        <div class="gutter" id="gutter"></div>
+        <ui-textarea><textarea id="userFilters" aria-label="My filters" spellcheck="false" wrap="off"></textarea></ui-textarea>
+      </div>
+      <div class="toolbar">
+        <span id="filterSummary" class="muted"></span>
+        <span class="spacer"></span>
+        <ui-button><button id="revertFilters">Revert</button></ui-button>
+        <ui-button><button id="saveFilters" data-variant="solid">Save</button></ui-button>
+      </div>
+      <div id="filterProblems"></div>
+      <h2>Test a filter</h2>
+      <form id="testForm" class="inline-form">
+        <ui-input><input id="testInput" class="mono" aria-label="Filter to test" placeholder="e.g. news.com##.sponsored or ||ads.example.com^"></ui-input>
+        <ui-button><button type="submit">Explain</button></ui-button>
+      </form>
+      <div id="testResult" class="muted"></div>
+      <ui-collapsible class="cheats"><ui-collapsible-trigger><button>Syntax cheat sheet</button></ui-collapsible-trigger><ui-collapsible-panel hidden>
+        <table id="cheatTable"></table>
+      </ui-collapsible-panel></ui-collapsible>
+    </section>
+
+    <!-- Allowlist -->
+    <section id="sites" class="view">
+      <h1>Paused sites</h1>
+      <p class="lead">OpenShield does nothing on these sites (and their subdomains).</p>
+      <form id="siteForm" class="inline-form">
+        <ui-input><input id="siteInput" aria-label="Site to pause" placeholder="example.com"></ui-input>
+        <ui-button><button type="submit" data-variant="solid">Pause on site</button></ui-button>
+      </form>
+      <ul id="siteList" class="list"></ul>
+    </section>
+
+    <!-- Pop-ups -->
+    <section id="popups" class="view">
+      <h1>Pop-ups &amp; click hijacking</h1>
+      <p class="lead">Stops ads that open a new tab or window whenever you click anywhere on a page, and the invisible layers that catch your clicks for them.</p>
+      <div class="rows">
+        <ui-field class="row"><div><ui-field-label>Block “click anywhere” pop-ups</ui-field-label><ui-field-description>A page may only open another site when you clicked a real link or button. Works on ad networks no list knows yet.</ui-field-description></div><ui-switch data-pp="blockClickHijackPopups"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Remove invisible click-catching layers</ui-field-label><ui-field-description>Full-screen transparent overlays are removed and your click goes to what you aimed at.</ui-field-description></div><ui-switch data-pp="removeInvisibleOverlays"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Close pop-ups from known ad networks</ui-field-label><ui-field-description>Uses the <code>$popup</code> rules from your filter lists.</ui-field-description></div><ui-switch data-pp="closeKnownAdPopups"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+      </div>
+      <h2>Sites allowed to open pop-ups</h2>
+      <p class="muted">If a site legitimately opens windows (some banking or sign-in pages), allow it here, or choose “Allow on this site” when the notice appears.</p>
+      <form id="popupSiteForm" class="inline-form">
+        <ui-input><input id="popupSiteInput" aria-label="Site that may open pop-ups" placeholder="example.com"></ui-input>
+        <ui-button><button type="submit" data-variant="solid">Allow pop-ups</button></ui-button>
+      </form>
+      <ul id="popupSiteList" class="list"></ul>
+    </section>
+
+    <!-- YouTube -->
+    <section id="youtube" class="view">
+      <h1>YouTube</h1>
+      <p class="lead">Video ads are removed from YouTube’s data before the player sees them. Anything that slips through is skipped automatically.</p>
+      <div class="rows">
+        <ui-field class="row"><div><ui-field-label>Remove video ads</ui-field-label><ui-field-description>Strip ad data from YouTube’s responses (pre-roll, mid-roll, feed ads).</ui-field-description></div><ui-switch data-yt="enabled"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Auto-skip leftovers</ui-field-label><ui-field-description>Click “Skip” the moment it appears and mute ads that still play.</ui-field-description></div><ui-switch data-yt="autoSkip"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Fast-forward unskippable ads</ui-field-label><ui-field-description>Play leftover ads at 16× speed, muted.</ui-field-description></div><ui-switch data-yt="fastForward"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Dismiss “ad blockers are not allowed” pop-up</ui-field-label><ui-field-description>Close YouTube’s enforcement dialog and resume playback.</ui-field-description></div><ui-switch data-yt="dismissEnforcement"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+      </div>
+      <h2>Advanced</h2>
+      <p class="muted">When YouTube renames its ad fields, add the new names here or let an agent do it. OpenShield itself doesn’t need an update.</p>
+      <div class="two">
+        <ui-field><ui-field-label>Extra JSON keys to delete</ui-field-label><ui-textarea><textarea id="ytKeys" class="mono" rows="5" placeholder="adPlacements"></textarea></ui-textarea></ui-field>
+        <ui-field><ui-field-label>Extra ad renderer names</ui-field-label><ui-textarea><textarea id="ytRenderers" class="mono" rows="5" placeholder="adSlotRenderer"></textarea></ui-textarea></ui-field>
+      </div>
+      <div class="row-end"><ui-button><button id="saveYt" data-variant="solid">Save</button></ui-button></div>
+      <p class="muted">Cosmetic YouTube rules live in the <b>OpenShield — YouTube</b> list (<code>extension/filters/youtube.txt</code>); you can also add your own <code>youtube.com##…</code> rules in My filters.</p>
+    </section>
+
+    <!-- Activity -->
+    <section id="activity" class="view">
+      <h1>Page activity</h1>
+      <p class="lead">What a tab loaded, and what was blocked.</p>
+      <div class="inline-form">
+        <ui-select id="actTab" aria-label="Tab" placeholder="Choose a tab"><ui-select-trigger><button aria-label="Tab"><ui-select-value></ui-select-value></button></ui-select-trigger><ui-select-content></ui-select-content></ui-select>
+        <ui-input><input id="actSearch" type="search" placeholder="Search addresses" aria-label="Search addresses"></ui-input>
+        <label class="check"><ui-checkbox id="actBlocked"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>Blocked only</label>
+        <label class="check"><ui-checkbox id="act3p"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>Third-party only</label>
+        <ui-button><button id="actRefresh">Refresh</button></ui-button>
+      </div>
+      <p class="muted" id="actSummary"></p>
+      <table class="log"><thead><tr><th>Status</th><th>Type</th><th>URL</th><th></th></tr></thead><tbody id="actBody"></tbody></table>
+    </section>
+
+    <!-- Agent -->
+    <section id="agent" class="view">
+      <h1>Agent control</h1>
+      <p class="lead">Let Claude (or any MCP-capable agent) see what a page loads and add blocking rules for you. Everything an agent changes is logged below and lands in <a href="#filters">My filters</a>, where you can edit or delete it.</p>
+      <div class="rows">
+        <ui-field class="row"><div><ui-field-label>Allow agent connections</ui-field-label><ui-field-description>Connect to the local OpenShield hub on this computer.</ui-field-description></div><ui-switch id="bridgeEnabled"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+        <ui-field class="row"><div><ui-field-label>Allow agents to make changes</ui-field-label><ui-field-description>When off, agents can only look at pages and logs.</ui-field-description></div><ui-switch id="bridgeWrite"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+      </div>
+      <div class="status-line" id="bridgeStatus"></div>
+      <h2>Set up (one time)</h2>
+      <ol class="steps">
+        <li>Install the agent’s dependencies (skip if you already ran it):
+          <pre id="installRoot"></pre></li>
+        <li>Add the MCP server to your agent. For Claude Code:
+          <pre id="mcpCmd"></pre>
+          For Claude Desktop / other MCP clients add to the config:
+          <pre id="mcpJson"></pre></li>
+        <li>Turn on <b>Allow agent connections</b> above. The dot turns green when the agent is running.</li>
+        <li>Ask: <i>“Look at my current tab and block any ads you find.”</i></li>
+      </ol>
+      <ui-collapsible><ui-collapsible-trigger><button>Advanced: hub address</button></ui-collapsible-trigger><ui-collapsible-panel hidden>
+        <form id="bridgeForm" class="inline-form"><ui-input><input id="bridgeUrl" aria-label="Hub address" class="mono"></ui-input><ui-button><button type="submit">Save</button></ui-button></form>
+        <p class="muted">Agents without MCP can POST JSON to <code>http://127.0.0.1:47823/rpc</code>. The README has examples.</p>
+      </ui-collapsible-panel></ui-collapsible>
+      <h2>Waiting for your agent</h2>
+      <p class="muted">Things you handed over with “Ask my agent”. Tell your agent: <i>“Check my OpenShield requests.”</i></p>
+      <ul id="requestList" class="list"></ul>
+      <h2>Agent activity</h2>
+      <table class="log"><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody id="agentLog"></tbody></table>
+    </section>
+
+    <!-- Backup -->
+    <section id="backup" class="view">
+      <h1>Backup</h1>
+      <p class="lead">Export your filters, paused sites, subscriptions and settings to a file, or restore them.</p>
+      <div class="toolbar">
+        <ui-button><button id="exportBtn" data-variant="solid">Export…</button></ui-button>
+        <ui-file-input id="importFile" accept="application/json,.json" aria-label="Backup file"><ui-file-input-trigger><button>Import…</button></ui-file-input-trigger></ui-file-input>
+      </div>
+      <h2>General</h2>
+      <div class="rows">
+        <ui-field class="row"><div><ui-field-label>Record page activity</ui-field-label><ui-field-description>Keep a short in-memory log of each tab’s requests (never leaves your computer).</ui-field-description></div><ui-switch id="logRequests"><ui-switch-thumb></ui-switch-thumb></ui-switch></ui-field>
+      </div>
+      <div class="row-end"><ui-button><button id="resetStats" data-variant="destructive">Reset counters</button></ui-button></div>
+    </section>
+  </main>
+  <ui-overlay-host></ui-overlay-host>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+[Adblock Plus 2.0]
+! Title: OpenShield — YouTube
+! Description: Built-in YouTube ad filters. Edit freely; rebuild with `npm run build`.
+!   Runtime pruning of video ads lives in extension/content/youtube-main.js and
+!   is configurable from Options → YouTube (or by an agent via set_youtube_config).
+!
+! ---------- network: ad / ad-telemetry endpoints ----------
+||youtube.com/api/stats/ads^
+||youtube.com/pagead/
+||youtube.com/get_midroll_
+||youtube.com/ptracking^
+||youtube.com/api/stats/qoe?*adformat
+||youtube.com/youtubei/v1/player/ad_break
+||www.youtube.com/pcs/activeview
+||youtube.com/pagead/conversion
+||googleads.g.doubleclick.net^$domain=youtube.com|youtube-nocookie.com|youtubekids.com
+||static.doubleclick.net^$domain=youtube.com|youtube-nocookie.com
+||ad.doubleclick.net^$domain=youtube.com
+||pubads.g.doubleclick.net^$domain=youtube.com
+||imasdk.googleapis.com/js/sdkloader/ima3.js$domain=youtube.com,redirect=google-ima.js
+||googlesyndication.com^$domain=youtube.com
+||googleadservices.com^$domain=youtube.com
+!
+! ---------- cosmetic: home / search / watch page ----------
+youtube.com##ytd-ad-slot-renderer
+youtube.com##ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer)
+youtube.com##ytd-rich-item-renderer:has(ytd-in-feed-ad-layout-renderer)
+youtube.com##ytd-rich-section-renderer:has(ytd-statement-banner-renderer)
+youtube.com##ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer)
+youtube.com##ytd-in-feed-ad-layout-renderer
+youtube.com###masthead-ad
+youtube.com##ytd-banner-promo-renderer
+youtube.com##ytd-statement-banner-renderer
+youtube.com##ytd-promoted-sparkles-web-renderer
+youtube.com##ytd-promoted-sparkles-text-search-renderer
+youtube.com##ytd-promoted-video-renderer
+youtube.com##ytd-compact-promoted-video-renderer
+youtube.com##ytd-display-ad-renderer
+youtube.com##ytd-search-pyv-renderer
+youtube.com##ytd-companion-slot-renderer
+youtube.com##ytd-action-companion-ad-renderer
+youtube.com##ytd-player-legacy-desktop-watch-ads-renderer
+youtube.com##ytd-brand-video-singleton-renderer
+youtube.com##ytd-brand-video-shelf-renderer
+youtube.com###player-ads
+youtube.com###panels > ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]
+youtube.com##ytd-ads-engagement-panel-content-renderer
+youtube.com##ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]
+youtube.com##ytd-item-section-renderer > #contents > ytd-ad-slot-renderer
+youtube.com##ytd-reel-video-renderer:has(ytd-ad-slot-renderer)
+youtube.com##ytd-reel-video-renderer:has(.ytd-ad-slot-renderer)
+youtube.com##.ytd-merch-shelf-renderer
+youtube.com##ytd-merch-shelf-renderer
+youtube.com##.ytp-ad-overlay-container
+youtube.com##.ytp-ad-overlay-slot
+youtube.com##.ytp-ad-image-overlay
+youtube.com##.ytp-featured-product
+youtube.com##.ytp-suggested-action-badge
+youtube.com##ytd-mealbar-promo-renderer:has-text(/YouTube Premium|ad-free/i)
+youtube.com##tp-yt-paper-dialog:has(ytd-mealbar-promo-renderer)
+! anti-adblock enforcement dialog (playback is resumed by youtube-isolated.js)
+youtube.com##ytd-enforcement-message-view-model
+youtube.com##tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)
+!
+! ---------- mobile site (m.youtube.com) ----------
+m.youtube.com##ytm-promoted-sparkles-web-renderer
+m.youtube.com##ytm-companion-ad-renderer
+m.youtube.com##ad-slot-renderer
+m.youtube.com##ytm-rich-item-renderer:has(ad-slot-renderer)
+m.youtube.com##ytm-promoted-video-renderer
+m.youtube.com##.ytm-promoted-sparkles-text-search-renderer
+m.youtube.com##ytm-companion-slot
+m.youtube.com##ytm-statement-banner-renderer
+!
+! ---------- music.youtube.com ----------
+music.youtube.com##ytmusic-mealbar-promo-renderer
+music.youtube.com##ytmusic-statement-banner-renderer

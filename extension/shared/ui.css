@@ -1,0 +1,54 @@
+/* Look of the popup and settings page. UI SDK's own styles (vendor/ui-sdk.css) sit in a
+   lower layer and read the --ui-* tokens set here. */
+@font-face { font-family: Figtree; font-weight: 300 900; font-display: block; src: url(fonts/figtree.woff2) format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+  --ui-background: light-dark(oklch(.995 .001 255), oklch(.195 .012 258));
+  --ui-foreground: light-dark(oklch(.23 .022 258), oklch(.95 .004 255));
+  --ui-muted: light-dark(oklch(.962 .005 255), oklch(.245 .014 258));
+  --ui-muted-foreground: light-dark(oklch(.475 .02 258), oklch(.745 .014 255));
+  --ui-border: light-dark(oklch(.905 .007 255), oklch(.315 .014 258));
+  --ui-input: light-dark(oklch(.62 .018 258), oklch(.56 .016 258));
+  --ui-primary: light-dark(oklch(.5 .19 260), oklch(.565 .18 260));
+  --ui-primary-foreground: oklch(1 0 0);
+  --ui-destructive: light-dark(oklch(.52 .19 26), oklch(.76 .13 24));
+  --ui-ring: light-dark(oklch(.55 .19 260), oklch(.72 .13 258));
+  --ui-ring-border: var(--ui-ring);
+  --ui-radius: 8px;
+  --ui-font-size: .8125rem;
+  --ui-font-sans: Figtree, system-ui, sans-serif;
+  --ui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --link: light-dark(oklch(.47 .18 260), oklch(.78 .11 256));
+  --good: light-dark(oklch(.6 .14 152), oklch(.74 .15 152));
+  --warn: light-dark(oklch(.64 .14 65), oklch(.8 .14 78));
+}
+
+* { box-sizing: border-box; }
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+html, body { margin: 0; background: var(--ui-background); color: var(--ui-foreground); }
+body { font: 450 14px/1.5 var(--ui-font-sans); }
+b, strong { font-weight: 600; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--ui-ring); outline-offset: 2px; border-radius: 3px; }
+code, pre, .mono { font-family: var(--ui-font-mono); }
+.muted { color: var(--ui-muted-foreground); }
+.err { color: var(--ui-destructive); }
+
+[data-slot="button"] { font-weight: 560; }
+[data-slot="button"][data-variant="quiet"] { border-color: transparent; background: none; color: var(--link); padding-inline: 8px; }
+[data-slot="button"][data-variant="quiet"]:hover { background: var(--ui-muted); }
+[data-slot="input"]::placeholder, [data-slot="textarea"]::placeholder { color: var(--ui-muted-foreground); opacity: 1; }
+
+:is(button, input, textarea, [data-slot="switch"], [data-slot="checkbox"]):focus-visible { outline: 2px solid var(--ui-ring); outline-offset: 2px; }
+
+[data-slot="switch"] { width: 38px; height: 22px; padding: 2px; }
+[data-slot="switch-thumb"] { width: 16px; height: 16px; transition: translate .16s ease-out; }
+[data-slot="switch-thumb"][data-checked] { margin: 0; translate: 16px; }
+
+.dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-input); }
+.dot.ok { background: var(--good); }
+.dot.warn { background: var(--warn); }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

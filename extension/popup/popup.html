@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OpenShield</title>
+  <link rel="stylesheet" href="../vendor/ui-sdk.css">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <section class="site">
+      <h1 id="host">&nbsp;</h1>
+      <ui-field class="site-row">
+        <ui-field-label><span id="siteState">Protected</span></ui-field-label>
+        <ui-switch id="siteToggle" aria-label="Protection on this site"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+      </ui-field>
+      <p id="siteHint"></p>
+      <p id="foundRow" hidden><span id="foundText"></span> <ui-button><button class="inline" id="foundUndo">Not ads? Show them</button></ui-button></p>
+      <p id="ytStats" hidden></p>
+    </section>
+
+    <div class="reload" id="reloadRow" hidden>
+      <span>Reload the page to apply this.</span>
+      <ui-button><button id="reload" data-variant="solid">Reload</button></ui-button>
+    </div>
+
+    <section class="fix">
+      <ui-button id="seeAdBtn"><button id="seeAd" data-variant="solid">I see an ad</button></ui-button>
+      <ui-button id="brokenBtn"><button id="broken" aria-expanded="false" aria-controls="brokenConfirm">This site is broken</button></ui-button>
+      <div class="answer" id="brokenConfirm" hidden>
+        <p>I’ll reload this page a few times to find the rule at fault. Anything you’ve typed on it will be lost.</p>
+        <ui-button><button id="brokenGo" data-variant="solid">Start</button></ui-button>
+        <ui-button><button id="brokenNo">Cancel</button></ui-button>
+      </div>
+      <form id="sayForm">
+        <ui-input><input id="say" maxlength="200" placeholder="Or say it: “hide Shorts”" aria-label="Say what to hide" autocomplete="off"></ui-input>
+        <ui-button><button type="submit">Go</button></ui-button>
+      </form>
+      <div class="answer" id="sayResult" role="status" hidden></div>
+    </section>
+
+    <section class="more">
+      <ui-button><button id="pick">Block an element</button></ui-button>
+      <ui-button><button id="activity">Page activity</button></ui-button>
+    </section>
+  </main>
+
+  <footer>
+    <ui-field class="global">
+      <ui-field-label><span>OpenShield <span id="globalState">on</span></span></ui-field-label>
+      <ui-switch id="global" aria-label="OpenShield on all sites"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+      <span class="muted"><span id="totalCount">0</span> blocked in total</span>
+    </ui-field>
+    <nav>
+      <a href="#" id="fixes">Fixes</a>
+      <a href="#" id="filters">My filters</a>
+      <a href="#" id="settings">Settings</a>
+      <a href="#" id="agent"><span class="dot"></span><span>Agent off</span></a>
+    </nav>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

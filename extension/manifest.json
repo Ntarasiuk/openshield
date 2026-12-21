@@ -1,0 +1,182 @@
+{
+  "manifest_version": 3,
+  "name": "OpenShield Ad Blocker",
+  "short_name": "OpenShield",
+  "version": "1.0.0",
+  "description": "Blocks ads, trackers and YouTube ads. Fully editable filters, and controllable by AI agents.",
+  "minimum_chrome_version": "123",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "OpenShield",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "tabs",
+    "webNavigation",
+    "webRequest",
+    "alarms",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.youtube-nocookie.com/*"
+      ],
+      "js": [
+        "content/youtube-isolated.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "resources/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "commands": {
+    "pick-element": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "Block an element on this page"
+    },
+    "see-ad": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "I see an ad: find it and remove it"
+    },
+    "toggle-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Pause / resume blocking on this site"
+    }
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "openshield-youtube",
+        "enabled": true,
+        "path": "rulesets/openshield-youtube.json"
+      },
+      {
+        "id": "easylist",
+        "enabled": true,
+        "path": "rulesets/easylist.json"
+      },
+      {
+        "id": "easyprivacy",
+        "enabled": true,
+        "path": "rulesets/easyprivacy.json"
+      },
+      {
+        "id": "ubo-filters",
+        "enabled": true,
+        "path": "rulesets/ubo-filters.json"
+      },
+      {
+        "id": "ubo-badware",
+        "enabled": true,
+        "path": "rulesets/ubo-badware.json"
+      },
+      {
+        "id": "ubo-privacy",
+        "enabled": true,
+        "path": "rulesets/ubo-privacy.json"
+      },
+      {
+        "id": "ubo-quick-fixes",
+        "enabled": true,
+        "path": "rulesets/ubo-quick-fixes.json"
+      },
+      {
+        "id": "ubo-unbreak",
+        "enabled": true,
+        "path": "rulesets/ubo-unbreak.json"
+      },
+      {
+        "id": "peter-lowe",
+        "enabled": true,
+        "path": "rulesets/peter-lowe.json"
+      },
+      {
+        "id": "adguard-base",
+        "enabled": true,
+        "path": "rulesets/adguard-base.json"
+      },
+      {
+        "id": "adguard-tracking",
+        "enabled": false,
+        "path": "rulesets/adguard-tracking.json"
+      },
+      {
+        "id": "adguard-mobile",
+        "enabled": false,
+        "path": "rulesets/adguard-mobile.json"
+      },
+      {
+        "id": "urlhaus",
+        "enabled": true,
+        "path": "rulesets/urlhaus.json"
+      },
+      {
+        "id": "easylist-cookie",
+        "enabled": false,
+        "path": "rulesets/easylist-cookie.json"
+      },
+      {
+        "id": "fanboy-annoyance",
+        "enabled": false,
+        "path": "rulesets/fanboy-annoyance.json"
+      },
+      {
+        "id": "ubo-annoyances",
+        "enabled": false,
+        "path": "rulesets/ubo-annoyances.json"
+      }
+    ]
+  }
+}
