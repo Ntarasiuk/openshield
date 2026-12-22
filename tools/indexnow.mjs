@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Tells the search engines that share IndexNow (Bing, Yandex, Naver, Seznam, Yep) which
-// pages changed in the last two days (--all sends every page). Runs after each website deploy. The key is public by design: it only proves
-// that whoever sends the list can also put a file on the site.
+// Tells the engines that share IndexNow (indexnow.org/searchengines.json) which pages changed
+// in the last two days; --all sends every page. Runs after each website deploy. The key is
+// public by design: it only proves that whoever sends the list can also put a file on the site.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +23,7 @@ const body = JSON.stringify({ host: new URL(SITE).host, key, keyLocation: `${SIT
 
 let ok = 0;
 // Engines pass submissions on to each other; asking each one covers a slow or failing relay.
-for (const host of ['api.indexnow.org', 'www.bing.com', 'yandex.com', 'searchadvisor.naver.com', 'search.seznam.cz', 'indexnow.yep.com']) {
+for (const host of ['api.indexnow.org', 'www.bing.com', 'yandex.com', 'searchadvisor.naver.com', 'search.seznam.cz', 'indexnow.yep.com', 'indexnow.amazonbot.amazon']) {
   try {
     const r = await fetch(`https://${host}/indexnow`, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body, signal: AbortSignal.timeout(20000) });
     if (r.ok) ok++;
