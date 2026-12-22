@@ -16,6 +16,8 @@ const BASE = new URL(SITE).pathname;
 const REPO = 'https://github.com/Ntarasiuk/openshield';
 const SPONSOR = 'https://github.com/sponsors/Ntarasiuk';
 const ZIP = `${REPO}/releases/latest/download/openshield.zip`;
+// Counts visits to this website (never the extension). Sends nothing until the host is verified in AgentLens.
+const ANALYTICS = `https://app.asktraffic.ai/c/${new URL(SITE).hostname.replace(/^www\./, '')}/s.js`;
 // Set this once the extension is live in the Chrome Web Store; every install button follows.
 const STORE = '';
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
@@ -110,7 +112,8 @@ ${page.type ? page.body.replace('</h1>', `</h1>\n${byline(page)}`) : page.body}
 <p>Not affiliated with Google, YouTube, uBlock Origin, AdGuard, EasyList or Anthropic.</p></div>
 <nav aria-label="More pages"><a href="${BASE}install/">Install</a><a href="${BASE}filter-syntax/">Filter syntax</a><a href="${BASE}ai-agents/">AI agents</a><a href="${BASE}block-youtube-ads/">YouTube ads</a><a href="${BASE}ublock-origin-alternative/">uBlock Origin alternatives</a><a href="${BASE}privacy/">Privacy policy</a><a href="${REPO}/issues">Report a problem</a><a href="${SPONSOR}">Sponsor OpenShield</a></nav>
 </div></footer>
-${page.path ? '' : `<script src="${BASE}demo.js" defer></script>\n`}</body>
+${page.path ? '' : `<script src="${BASE}demo.js" defer></script>\n`}<script src="${ANALYTICS}" defer></script>
+</body>
 </html>
 `;
 }
