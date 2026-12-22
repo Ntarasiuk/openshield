@@ -27,6 +27,7 @@
     "scan": "node tools/scan-private.mjs",
     "package": "node tools/package.mjs",
     "build:site": "node tools/build-site.mjs",
+    "indexnow": "node tools/indexnow.mjs",
     "store:images": "node tools/store-images.mjs"
   },
   "engines": {

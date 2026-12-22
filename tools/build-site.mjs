@@ -22,11 +22,15 @@ const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-/** Last commit that touched a page, so dates in the sitemap are true. */
-const changed = (f) => {
-  try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { cwd: ROOT }).toString().trim() || today; } catch { return today; }
+/** First and last commit that touched a page, so the dates visitors and search engines see are true. */
+const dates = (f) => {
+  let log = [];
+  try { log = execFileSync('git', ['log', '--format=%cI', '--', f], { cwd: ROOT }).toString().trim().split('\n').filter(Boolean); } catch { /* not a git checkout */ }
+  return { date: log[0] || now, published: log.at(-1) || now };
 };
-const today = new Date().toISOString().slice(0, 10);
+const now = new Date().toISOString().slice(0, 19) + 'Z';
+const longDate = (d) => new Date(d.slice(0, 10)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const byline = (p) => `<p class="by">By <a href="https://github.com/Ntarasiuk">Nathan Tarasiuk</a>, who makes OpenShield. Updated <time datetime="${p.date}">${longDate(p.date)}</time></p>`;
 
 const vars = {
   base: BASE, site: SITE, repo: REPO, sponsor: SPONSOR, zip: ZIP, version,
@@ -46,7 +50,7 @@ function jsonld(page) {
     applicationCategory: 'BrowserApplication', operatingSystem: 'Chrome 123 or newer on Windows, macOS, Linux and ChromeOS', softwareVersion: version,
     description: 'Open source Chrome extension that blocks ads, trackers, pop-ups and YouTube ads. Every filter is editable, and AI agents can control it over MCP.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, isAccessibleForFree: true, license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-    downloadUrl: STORE || ZIP, installUrl: STORE || `${SITE}install/`, screenshot: `${SITE}img/popup.png`, image: `${SITE}img/icon.png`,
+    downloadUrl: STORE || ZIP, installUrl: STORE || `${SITE}install/`, screenshot: `${SITE}img/popup.webp`, image: `${SITE}img/icon.png`,
     author: { '@id': person['@id'] }, sameAs: [REPO], softwareHelp: `${SITE}install/`,
     featureList: ['Blocks ads, trackers and malware sites', 'Removes YouTube video, feed and banner ads', 'Stops pop-ups and click hijacking', 'Editable Adblock Plus and uBlock Origin filter syntax', 'Finds and undoes the rule that breaks a site', 'MCP server for AI agents'],
   };
@@ -54,7 +58,7 @@ function jsonld(page) {
   graph.push({
     '@type': page.type || 'WebPage', '@id': `${url}#page`, url, [page.type ? 'headline' : 'name']: page.h1 || page.title, description: page.description, inLanguage: 'en',
     isPartOf: { '@id': `${SITE}#website` }, about: { '@id': app['@id'] }, dateModified: page.date, image: `${SITE}img/og.png`,
-    ...(page.type ? { author: { '@id': person['@id'] }, publisher: { '@id': person['@id'] } } : {}),
+    ...(page.type ? { datePublished: page.published, author: { '@id': person['@id'] }, publisher: { '@id': person['@id'] } } : {}),
   });
   if (page.path) graph.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OpenShield', item: SITE }, { '@type': 'ListItem', position: 2, name: page.crumb, item: url }] });
   // Questions are read from the page itself, so the data can't say something visitors don't see.
@@ -75,7 +79,7 @@ function render(page) {
 <meta name="description" content="${esc(page.description)}">
 ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">`}
-<meta property="og:type" content="${page.type ? 'article' : 'website'}">
+${page.path || page.noindex ? '' : '<meta name="msvalidate.01" content="0929D049D2B43D3F0EB2E4A997C4FA0B">\n'}<meta property="og:type" content="${page.type ? 'article' : 'website'}">
 <meta property="og:site_name" content="OpenShield">
 <meta property="og:title" content="${esc(page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
@@ -99,7 +103,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <nav aria-label="Main">${nav}<a href="${REPO}">GitHub</a></nav>
 </div></header>
 <main id="main">
-${page.body}
+${page.type ? page.body.replace('</h1>', `</h1>\n${byline(page)}`) : page.body}
 </main>
 <footer><div class="wrap">
 <div><p><b>OpenShield</b> is free software under the GPL, version 3 or later. Made by <a href="https://github.com/Ntarasiuk">Nathan Tarasiuk</a>.</p>
@@ -122,7 +126,7 @@ for (const f of ['figtree.woff2', 'OFL.txt']) fs.copyFileSync(path.join(ROOT, 'e
 const pages = fs.readdirSync(path.join(SRC, 'pages')).filter((f) => f.endsWith('.html')).map((f) => {
   const [, meta, body] = /^<!--(\{[\s\S]*?\})-->\n([\s\S]*)$/.exec(fs.readFileSync(path.join(SRC, 'pages', f), 'utf8'));
   const name = f.replace(/\.html$/, '');
-  return { ...JSON.parse(meta), body: fill(body.trim()), path: name === 'index' ? '' : `${name}/`, name, date: changed(`site/pages/${f}`) };
+  return { ...JSON.parse(meta), body: fill(body.trim()), path: name === 'index' ? '' : `${name}/`, name, ...dates(`site/pages/${f}`) };
 });
 for (const p of pages) {
   if (p.title.length > 65) console.warn(`! ${p.name}: title is ${p.title.length} characters`);

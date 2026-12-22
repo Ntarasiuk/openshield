@@ -41,7 +41,7 @@ try {
   await p.goto(`chrome-extension://${extId}/popup/popup.html`); await sleep(900);
   const h = await p.evaluate(() => Math.ceil(document.querySelector('footer').getBoundingClientRect().bottom));
   shot.popup = await p.screenshot({ encoding: 'base64', clip: { x: 0, y: 0, width: 344, height: h } });
-  fs.writeFileSync(path.join(IMG, 'popup.png'), Buffer.from(shot.popup, 'base64'));
+  await p.screenshot({ path: path.join(IMG, 'popup.webp'), type: 'webp', quality: 86, clip: { x: 0, y: 0, width: 344, height: h } });
   console.log(`popup is 344 × ${h}`);
 
   const rpc = (method, params) => p.evaluate(async (m, x) => { const r = await chrome.runtime.sendMessage({ type: 'rpc', method: m, params: x }); if (r.error) throw new Error(r.error); return r.result; }, method, params);
@@ -54,7 +54,7 @@ try {
   };
   for (const v of ['lists', 'filters', 'fixes', 'agent']) await view(v);
   await view('fixes', 900, 620);
-  fs.writeFileSync(path.join(IMG, 'fixes.png'), Buffer.from(shot.fixes, 'base64'));
+  await p.screenshot({ path: path.join(IMG, 'fixes.webp'), type: 'webp', quality: 86 });
   await view('fixes');
 
   const font = b64(path.join(EXT, 'shared/fonts/figtree.woff2'));

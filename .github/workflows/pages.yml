@@ -21,3 +21,6 @@ jobs:
         with: { path: dist/site }
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Tell search engines what changed
+        run: node tools/indexnow.mjs
+        continue-on-error: true # an engine being down doesn't undo the deploy
