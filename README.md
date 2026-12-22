@@ -17,7 +17,7 @@ OpenShield is a free, open source ad blocker for Chrome (Manifest V3). It blocks
 
 ## Install
 
-It isn't in the Chrome Web Store yet.
+It's waiting for review in the Chrome Web Store. Until then, add it yourself:
 
 1. [Download openshield.zip](https://github.com/Ntarasiuk/openshield/releases/latest/download/openshield.zip) and unzip it somewhere permanent.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).

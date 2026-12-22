@@ -37,7 +37,13 @@ const byline = (p) => `<p class="by">By <a href="https://github.com/Ntarasiuk">N
 const vars = {
   base: BASE, site: SITE, repo: REPO, sponsor: SPONSOR, zip: ZIP, version,
   install: STORE || `${BASE}install/`, installLabel: STORE ? 'Add to Chrome' : 'Install OpenShield',
-  storeNote: STORE ? '' : '<p>OpenShield isn’t in the Chrome Web Store yet. Until it is, you install it from the download below. That takes about two minutes.</p>',
+  // The home page's main buttons: the store once there is one, until then the zip with the steps next to it.
+  getIt: STORE ? `<a class="btn" href="${STORE}">Add to Chrome</a> <a class="quiet" href="${REPO}">See the source code</a>`
+    : `<a class="btn" href="${ZIP}">Download for Chrome</a> <a class="quiet" href="#install">How to install it</a>`,
+  storeNote: STORE ? '' : `<p>OpenShield is waiting for review in the Chrome Web Store. Until it’s there, download the zip and add it to Chrome yourself. That takes about two minutes.</p>
+<p class="act"><a class="btn" href="${ZIP}">Download OpenShield ${version}</a></p>`,
+  moveNote: STORE ? '' : `<h2>When it reaches the Chrome Web Store</h2>
+<p>Chrome treats the store version as a separate extension, so your filters won’t move by themselves. Save them under <b>Settings → Backup</b>, install from the store, restore the backup there, and remove this copy.</p>`,
 };
 const fill = (s) => s.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in vars)) throw new Error(`Unknown {{${k}}}`); return vars[k]; });
 
