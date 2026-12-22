@@ -62,7 +62,7 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 
 > If asked: all JavaScript is in the package. Downloaded filter lists are data: they are converted to declarativeNetRequest rules and CSS selectors. Any scriptlet entries in downloads are discarded (`extension/bg/updater.js`, and the test "downloads cannot add, change or remove scriptlets").
 
-**Data usage:** tick **Web history** and **Website content**. OpenShield handles both on the device to block ads, and can pass them to a local agent program if the user agrees. Then certify all three statements (no selling, no unrelated use, no creditworthiness).
+**Data usage:** tick **Web history**, **User activity** (the request log counts as network monitoring) and **Website content**. OpenShield handles these on the device to block ads, and can pass them to a local agent program if the user agrees. Then certify all three statements (no selling, no unrelated use, no creditworthiness).
 
 **Privacy policy:** https://ntarasiuk.github.io/openshield/privacy/
 
