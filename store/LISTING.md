@@ -11,7 +11,7 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 - **Website:** https://ntarasiuk.github.io/openshield/
 - **Support:** https://github.com/Ntarasiuk/openshield/issues
 
-**Description**
+**Description** (don't list the filter lists or other ad blockers by name: Google rejected 1.0.0 on 22 December 2026 for "excessive keywords")
 
 > OpenShield blocks ads, trackers, pop-ups and YouTube ads. It's free and open source, and it works as soon as you install it.
 >
@@ -24,7 +24,7 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 > MAKE IT YOURS
 > • Right-click anything and choose "Block element"
 > • Type what you want gone, like "hide Shorts"
-> • Edit every filter in Adblock Plus and uBlock Origin syntax
+> • See and edit every filter
 > • Turn lists on and off, or add your own
 > • Pause any site with one switch
 >
@@ -34,7 +34,7 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 > PRIVATE
 > No account and no analytics. We receive nothing about your browsing. There is no "acceptable ads" program.
 >
-> Filter lists: EasyList, EasyPrivacy, uBlock Origin filters, AdGuard filters, Peter Lowe's list and URLhaus. OpenShield is not affiliated with these projects, or with Google or YouTube.
+> OpenShield uses community filter lists, credited in the source code. It is not affiliated with Google or YouTube.
 >
 > Source code (GPL-3.0-or-later): https://github.com/Ntarasiuk/openshield
 
