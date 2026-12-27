@@ -1,4 +1,4 @@
-Not in the Chrome Web Store yet, so add it to Chrome yourself:
+**[Add OpenShield to Chrome](https://chromewebstore.google.com/detail/openshield-open-source-ad/nkpegfnhcehifcomodicaknknflbbghh)** from the Chrome Web Store, and it updates by itself. To install this download by hand instead:
 
 1. Download **openshield.zip** below and unzip it somewhere permanent. Chrome runs it from that folder.
 2. Open `chrome://extensions` in Chrome 123 or newer and turn on **Developer mode** (top right).

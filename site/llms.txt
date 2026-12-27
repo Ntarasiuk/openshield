@@ -14,7 +14,7 @@ Facts:
 
 ## Pages
 - [Home]({{site}}): what it does, live example, questions
-- [Install]({{site}}install/): download, update, build from source
+- [Install]({{site}}install/): Chrome Web Store, manual download, updates, build from source
 - [Block YouTube ads]({{site}}block-youtube-ads/): how it works and its limits
 - [Filter syntax]({{site}}filter-syntax/): how to write filters, with examples
 - [AI agents]({{site}}ai-agents/): MCP setup, tools and safety
@@ -23,5 +23,6 @@ Facts:
 
 ## Source
 - [GitHub repository]({{repo}})
+- [Chrome Web Store]({{store}})
 - [Download]({{zip}})
 - [Sponsor]({{sponsor}})

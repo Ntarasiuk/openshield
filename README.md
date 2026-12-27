@@ -4,7 +4,7 @@
 
 OpenShield is a free, open source ad blocker for Chrome (Manifest V3). It blocks ads, trackers, pop-ups and YouTube ads. You can edit every filter, and AI agents can control it over MCP.
 
-**[Website](https://ntarasiuk.github.io/openshield/)** · **[Install](https://ntarasiuk.github.io/openshield/install/)** · **[Filter syntax](https://ntarasiuk.github.io/openshield/filter-syntax/)** · **[Privacy](https://ntarasiuk.github.io/openshield/privacy/)** · **[Sponsor](https://github.com/sponsors/Ntarasiuk)**
+**[Website](https://ntarasiuk.github.io/openshield/)** · **[Add to Chrome](https://chromewebstore.google.com/detail/openshield-open-source-ad/nkpegfnhcehifcomodicaknknflbbghh)** · **[Filter syntax](https://ntarasiuk.github.io/openshield/filter-syntax/)** · **[Privacy](https://ntarasiuk.github.io/openshield/privacy/)** · **[Sponsor](https://github.com/sponsors/Ntarasiuk)**
 
 ![A news page with its ads removed, and the OpenShield popup showing how many requests were blocked](store/screenshot-1.png)
 
@@ -17,7 +17,11 @@ OpenShield is a free, open source ad blocker for Chrome (Manifest V3). It blocks
 
 ## Install
 
-It's waiting for review in the Chrome Web Store. Until then, add it yourself:
+**[Add OpenShield to Chrome](https://chromewebstore.google.com/detail/openshield-open-source-ad/nkpegfnhcehifcomodicaknknflbbghh)** from the Chrome Web Store. It needs Chrome 123 or newer and updates by itself.
+
+### Install from the download
+
+If you can't use the store:
 
 1. [Download openshield.zip](https://github.com/Ntarasiuk/openshield/releases/latest/download/openshield.zip) and unzip it somewhere permanent.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
@@ -34,7 +38,7 @@ npm install
 npm run build          # downloads + compiles all filter lists into extension/rulesets/
 ```
 
-Then load the `extension` folder as above. To refresh the bundled lists later, run `npm run build` again and click ↻ on the extension card.
+Then load the `extension` folder as in the download steps above. To refresh the bundled lists later, run `npm run build` again and click ↻ on the extension card.
 
 ## Daily use
 

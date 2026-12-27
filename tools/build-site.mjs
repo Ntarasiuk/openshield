@@ -18,8 +18,7 @@ const SPONSOR = 'https://github.com/sponsors/Ntarasiuk';
 const ZIP = `${REPO}/releases/latest/download/openshield.zip`;
 // Counts visits to this website (never the extension). Sends nothing until the host is verified in AgentLens.
 const ANALYTICS = `https://app.asktraffic.ai/c/${new URL(SITE).hostname.replace(/^www\./, '')}/s.js`;
-// Set this once the extension is live in the Chrome Web Store; every install button follows.
-const STORE = '';
+const STORE = 'https://chromewebstore.google.com/detail/openshield-open-source-ad/nkpegfnhcehifcomodicaknknflbbghh';
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -36,14 +35,7 @@ const byline = (p) => `<p class="by">By <a href="https://github.com/Ntarasiuk">N
 
 const vars = {
   base: BASE, site: SITE, repo: REPO, sponsor: SPONSOR, zip: ZIP, version,
-  install: STORE || `${BASE}install/`, installLabel: STORE ? 'Add to Chrome' : 'Install OpenShield',
-  // The home page's main buttons: the store once there is one, until then the zip with the steps next to it.
-  getIt: STORE ? `<a class="btn" href="${STORE}">Add to Chrome</a> <a class="quiet" href="${REPO}">See the source code</a>`
-    : `<a class="btn" href="${ZIP}">Download for Chrome</a> <a class="quiet" href="#install">How to install it</a>`,
-  storeNote: STORE ? '' : `<p>OpenShield is waiting for review in the Chrome Web Store. Until it’s there, download the zip and add it to Chrome yourself. That takes about two minutes.</p>
-<p class="act"><a class="btn" href="${ZIP}">Download OpenShield ${version}</a></p>`,
-  moveNote: STORE ? '' : `<h2>When it reaches the Chrome Web Store</h2>
-<p>Chrome treats the store version as a separate extension, so your filters won’t move by themselves. Save them under <b>Settings → Backup</b>, install from the store, restore the backup there, and remove this copy.</p>`,
+  store: STORE,
 };
 const fill = (s) => s.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in vars)) throw new Error(`Unknown {{${k}}}`); return vars[k]; });
 
@@ -58,8 +50,8 @@ function jsonld(page) {
     applicationCategory: 'BrowserApplication', operatingSystem: 'Chrome 123 or newer on Windows, macOS, Linux and ChromeOS', softwareVersion: version,
     description: 'Open source Chrome extension that blocks ads, trackers, pop-ups and YouTube ads. Every filter is editable, and AI agents can control it over MCP.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, isAccessibleForFree: true, license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-    downloadUrl: STORE || ZIP, installUrl: STORE || `${SITE}install/`, screenshot: `${SITE}img/popup.webp`, image: `${SITE}img/icon.png`,
-    author: { '@id': person['@id'] }, sameAs: [REPO], softwareHelp: `${SITE}install/`,
+    downloadUrl: STORE, installUrl: STORE, screenshot: `${SITE}img/popup.webp`, image: `${SITE}img/icon.png`,
+    author: { '@id': person['@id'] }, sameAs: [REPO, STORE], softwareHelp: `${SITE}install/`,
     featureList: ['Blocks ads, trackers and malware sites', 'Removes YouTube video, feed and banner ads', 'Stops pop-ups and click hijacking', 'Editable Adblock Plus and uBlock Origin filter syntax', 'Finds and undoes the rule that breaks a site', 'MCP server for AI agents'],
   };
   if (!page.path) graph.push(app, { '@type': 'SoftwareSourceCode', name: 'OpenShield', codeRepository: REPO, programmingLanguage: 'JavaScript', license: app.license, author: { '@id': person['@id'] }, targetProduct: { '@id': app['@id'] } });
